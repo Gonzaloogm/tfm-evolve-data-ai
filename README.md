@@ -39,7 +39,7 @@ Registro de decisiones del proyecto: [docs/decisiones.md](docs/decisiones.md).
    source .venv/bin/activate        # en Windows: .venv\Scripts\activate
    pip install -r requirements.txt
    ```
-2. Descargar los ficheros mensuales de PLACSP en `data/raw/placsp/`, como se explica en [data/README.md](data/README.md).
+2. Descargar los ficheros mensuales de PLACSP en `data/raw/placsp/` con `python src/radar/descargar.py 202609 202610`, o a mano, como se explica en [data/README.md](data/README.md).
 3. Ejecutar [notebooks/01_python.ipynb](notebooks/01_python.ipynb) de principio a fin. Genera la capa silver en `data/silver/`.
 
 ## Estructura del repositorio
@@ -49,7 +49,7 @@ Registro de decisiones del proyecto: [docs/decisiones.md](docs/decisiones.md).
 | `docs/entregas/` | Fichas de cada actividad |
 | `docs/notas_fuentes/` | Notas de las comprobaciones de fuentes |
 | `notebooks/` | Notebooks ejecutables (EDA y limpieza) |
-| `src/radar/` | Código reutilizable: lectura de PLACSP y etiquetas de códigos |
+| `src/radar/` | Código reutilizable: descarga y lectura de PLACSP y etiquetas de códigos |
 | `data/` | Datos locales (no versionados) y muestras pequeñas en `data/muestras/` |
 | `radar-oportunidades/` | Análisis exploratorio previo de los ficheros mensuales (11/11/2026) |
 

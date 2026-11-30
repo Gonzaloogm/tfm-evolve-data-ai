@@ -27,7 +27,7 @@
 ### Origen y acceso
 - **Proveedor:** Ministerio de Hacienda, Dirección General del Patrimonio del Estado, a través de la Plataforma de Contratación del Sector Público (PLACSP).
 - **Conjunto:** *licitaciones publicadas en los perfiles del contratante ubicados en PLACSP, excluyendo los contratos menores* (sindicación 643). Página oficial: [licitaciones publicadas en PLACSP](https://www.hacienda.gob.es/es-es/gobiernoabierto/datos%20abiertos/paginas/licitaciones_plataforma_contratacion.aspx).
-- **Método:** descarga manual de un ZIP mensual por HTTPS, sin registro ni credenciales. Pasos y URL en [`data/README.md`](../../data/README.md).
+- **Método:** descarga de un ZIP mensual por HTTPS, sin registro ni credenciales. Se puede hacer a mano o con [`src/radar/descargar.py`](../../src/radar/descargar.py), que no repite descargas y anota el SHA-256 y la fecha de cada fichero (ampliación opcional: automatizar la adquisición). Pasos y URL en [`data/README.md`](../../data/README.md).
 - **Formato:** ZIP con varios documentos **Atom (XML)**. Cada entrada sigue el estándar **CODICE** ([especificación de sindicación v1.3](https://www.hacienda.gob.es/Documentacion/Publico/D.G.%20PATRIMONIO/Plataforma_Contratacion/especificacion-sindicacion-1-3.pdf)).
 - **Ficheros usados:** `licitacionesPerfilesContratanteCompleto3_202609.zip` (302.945.644 bytes) y `..._202610.zip` (193.793.721 bytes), con su SHA-256 en `data/README.md`. Descargados el 11/11/2026 y el 15/11/2026.
 

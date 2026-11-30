@@ -11,7 +11,19 @@ Los datos originales y procesados **no se suben al repositorio** (ver `.gitignor
 
 ## Cómo obtener la muestra
 
-1. Descarga los dos ZIP mensuales (≈300 MB y ≈190 MB). Es una descarga manual desde el navegador:
+**Opción automática** (recomendada). Desde la raíz del repositorio:
+
+```bash
+python src/radar/descargar.py 202609 202610
+```
+
+El script descarga los ZIP en `data/raw/placsp/`, no repite los que ya existen, comprueba que lo descargado es un ZIP válido y anota su SHA-256 y la fecha en `data/raw/placsp/descargas.csv` (que tampoco se sube). Acepta periodos mensuales (`AAAAMM`) y anuales (`AAAA`, para años cerrados). Comprueba en la página oficial qué ficheros están publicados.
+
+Si falla la descarga (periodo aún no publicado, error de certificado en algunas redes o petición rechazada por el servidor), descarga los ZIP con el navegador como se explica abajo y ejecuta después el mismo comando: detectará los ficheros y solo calculará su SHA-256.
+
+**Opción manual:**
+
+1. Descarga los dos ZIP mensuales (≈300 MB y ≈190 MB) desde el navegador:
    - `https://contrataciondelestado.es/sindicacion/sindicacion_643/licitacionesPerfilesContratanteCompleto3_202609.zip`
    - `https://contrataciondelestado.es/sindicacion/sindicacion_643/licitacionesPerfilesContratanteCompleto3_202610.zip`
 2. Guárdalos **sin descomprimir** en `data/raw/placsp/`.
