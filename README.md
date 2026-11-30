@@ -21,7 +21,7 @@ Repositorio común del equipo para el proyecto transversal del máster. Se irá 
 | 0. Equipo, ideas y repositorio | [docs/entregas/00_ideas.md](docs/entregas/00_ideas.md) |
 | 1. Python: fuentes de datos, EDA y limpieza | [docs/entregas/01_python.md](docs/entregas/01_python.md) · notebook [notebooks/01_python.ipynb](notebooks/01_python.ipynb) |
 
-Registro de decisiones del proyecto: [docs/decisiones.md](docs/decisiones.md).
+Registro de decisiones del proyecto: [docs/decisiones.md](docs/decisiones.md). Bitácora de trabajo (qué se hizo, quién y dónde): [docs/bitacora.md](docs/bitacora.md).
 
 ### Exploración de datos (previa a la Actividad 1)
 
