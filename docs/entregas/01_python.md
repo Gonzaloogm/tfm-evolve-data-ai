@@ -28,7 +28,7 @@
 - **Proveedor:** Ministerio de Hacienda, Dirección General del Patrimonio del Estado, a través de la Plataforma de Contratación del Sector Público (PLACSP).
 - **Conjunto:** *licitaciones publicadas en los perfiles del contratante ubicados en PLACSP, excluyendo los contratos menores* (sindicación 643). Página oficial: [licitaciones publicadas en PLACSP](https://www.hacienda.gob.es/es-es/gobiernoabierto/datos%20abiertos/paginas/licitaciones_plataforma_contratacion.aspx).
 - **Método:** descarga de un ZIP mensual por HTTPS, sin registro ni credenciales. Se puede hacer a mano o con [`src/radar/descargar.py`](../../src/radar/descargar.py), que no repite descargas y anota el SHA-256 y la fecha de cada fichero (ampliación opcional: automatizar la adquisición). Pasos y URL en [`data/README.md`](../../data/README.md).
-- **Formato:** ZIP con varios documentos **Atom (XML)**. Cada entrada sigue el estándar **CODICE** ([especificación de sindicación v1.3](https://contrataciondelsectorpublico.gob.es/datosabiertos/especificacion-sindicacion.pdf)).
+- **Formato:** ZIP con varios documentos **Atom (XML)**. Cada entrada sigue el estándar **CODICE** ([especificación de sindicación v1.10](https://contrataciondelsectorpublico.gob.es/datosabiertos/especificacion-sindicacion.pdf)).
 - **Ficheros usados:** `licitacionesPerfilesContratanteCompleto3_202609.zip` (302.945.644 bytes) y `..._202610.zip` (193.793.721 bytes), con su SHA-256 en `data/README.md`. Descargados el 11/11/2026 y el 15/11/2026.
 
 ### Condiciones de uso
@@ -96,7 +96,7 @@ Cada paso queda anotado en un registro dentro del notebook (sección 6) con las 
 | L5 Versiones | Orden de versión, primera y última versión, `es_primera_en_plazo` y `tiene_borrado` | 1.092 expedientes con versión en plazo; 27 con borrado | Entrenar solo con lo que se sabía con la licitación abierta |
 | L6 Columnas | Se eliminan columnas técnicas (`documento`) y se une la fecha y hora de fin de plazo | — | Silver más simple |
 
-**Lo que no se hace, a propósito:** no se imputan nulos, no se eliminan importes altos y no se guardan adjudicatarios (privacidad). Las etiquetas de códigos están pendientes de verificar (#2); los análisis usan siempre el código.
+**Lo que no se hace, a propósito:** no se imputan nulos, no se eliminan importes altos y no se guardan adjudicatarios (privacidad). Los análisis usan siempre el código original.
 
 ## 6. Resultados: antes y después
 
