@@ -101,4 +101,4 @@ Alcance: versiones de expedientes con algún CPV **72** (servicios TI) o **48** 
 
 **Privacidad:** no se guardan adjudicatarios, que pueden ser personas físicas. Los órganos de contratación son organismos públicos.
 
-**Etiquetas de códigos:** las columnas `*_desc` vienen de `src/radar/codigos.py` y están pendientes de verificar con las listas oficiales de PLACSP. Los análisis usan siempre el código.
+**Etiquetas de códigos:** las columnas `*_desc` se generan a partir de las equivalencias definidas en `src/radar/codigos.py`, recopiladas y contrastadas con las listas oficiales de códigos CODICE/PLACSP. Los análisis utilizan siempre los códigos originales.
