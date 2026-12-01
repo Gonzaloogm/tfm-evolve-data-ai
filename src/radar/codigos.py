@@ -1,19 +1,28 @@
-"""Etiquetas legibles de los códigos CODICE que usa PLACSP.
+"""
+Etiquetas legibles de los códigos CODICE utilizados en PLACSP.
 
-Los cálculos del proyecto se hacen siempre sobre el código, no sobre la etiqueta.
-Las etiquetas siguen las listas de códigos de CODICE/PLACSP según la documentación
-consultada y están PENDIENTES DE VERIFICAR contra las listas oficiales publicadas en
-contrataciondelestado.es (issue #2). Si un código no aparece aquí, se etiqueta como
-"desconocido" y se conserva el código original.
+Los cálculos del proyecto se realizan siempre sobre los códigos originales,
+no sobre sus etiquetas descriptivas.
+Las etiquetas se han recopilado y contrastado a partir de las listas oficiales
+de códigos CODICE/PLACSP y de la documentación consultada. Si un código no
+aparece aquí, se etiqueta como "desconocido" y se conserva el código original.
 """
 
 ESTADO = {
-    "PRE": "Anuncio previo",
-    "PUB": "En plazo",
-    "EV": "Pendiente de adjudicación",
+    "CREA": "Creada",
+    "PRE": "Anuncio Previo",
+    "PUB": "Publicada",
+    "EV_PRE": "Evaluación Previa",
+    "EV_PRE_DEF": "Evaluación Previa",
+    "EV": "Evaluación",
+    "EV_DEF": "Evaluación",
+    "ADJ_PAR": "Adjudicada parcialmente",
     "ADJ": "Adjudicada",
+    "PAR_RES": "Resolución Provisional",
+    "RES_PAR": "Resuelta parcialmente",
     "RES": "Resuelta",
     "ANUL": "Anulada",
+    "CERR": "Cerrada",
 }
 
 PROCEDIMIENTO = {
@@ -23,13 +32,14 @@ PROCEDIMIENTO = {
     "4": "Negociado con publicidad",
     "5": "Diálogo competitivo",
     "6": "Contrato menor",
-    "7": "Derivado de acuerdo marco",
+    "7": "Basado en acuerdo marco",
     "8": "Concurso de proyectos",
     "9": "Abierto simplificado",
     "10": "Asociación para la innovación",
     "11": "Derivado de asociación para la innovación",
     "12": "Basado en sistema dinámico de adquisición",
     "13": "Licitación con negociación",
+    "14": "Abierto simplificado abreviado",
     "100": "Normas internas",
     "999": "Otros",
 }
@@ -46,9 +56,9 @@ TIPO_CONTRATO = {
     "8": "Privado",
     "21": "Gestión de servicios públicos",
     "22": "Concesión de servicios",
-    "31": "Concesión de obras",
-    "32": "Concesión de obras públicas",
-    "40": "Colaboración público-privada",
+    "31": "Concesión de obras públicas",
+    "32": "Concesión de obras",
+    "40": "Colaboración entre el sector público y sector privado",
     "50": "Patrimonial",
     "999": "Otros",
 }
@@ -63,6 +73,8 @@ RESULTADO = {
     "7": "Desierto definitivamente",
     "8": "Adjudicado",
     "9": "Formalizado",
+    "10": "Licitador mejor valorado",
+    "11": "Encargo Formalizado"
 }
 
 # Resultados que cierran un lote y se usan para medir concurrencia.
