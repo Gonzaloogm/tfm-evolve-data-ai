@@ -11,10 +11,10 @@ aparece aquí, se etiqueta como "desconocido" y se conserva el código original.
 ESTADO = {
     "CREA": "Creada",
     "PRE": "Anuncio Previo",
-    "PUB": "Publicada",
+    "PUB": "En plazo",
     "EV_PRE": "Evaluación Previa",
     "EV_PRE_DEF": "Evaluación Previa",
-    "EV": "Evaluación",
+    "EV": "Pendiente de adjudicación",
     "EV_DEF": "Evaluación",
     "ADJ_PAR": "Adjudicada parcialmente",
     "ADJ": "Adjudicada",
