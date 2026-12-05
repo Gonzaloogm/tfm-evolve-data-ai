@@ -32,8 +32,8 @@
 - **Ficheros usados:** `licitacionesPerfilesContratanteCompleto3_202609.zip` (302.945.644 bytes) y `..._202610.zip` (193.793.721 bytes), con su SHA-256 en `data/README.md`. Descargados el 11/11/2026 y el 15/11/2026.
 
 ### Condiciones de uso
-- La página del conjunto lo ofrece como datos reutilizables en **modalidad básica, sin condiciones específicas**.
-- Se aplican las [condiciones generales de reutilización de Hacienda](https://www.hacienda.gob.es/es-ES/GobiernoAbierto/Datos%20Abiertos/paginas/Datosabiertos.aspx): citar la fuente y la fecha de actualización, no alterar ni desnaturalizar la información, no sugerir respaldo institucional y conservar los metadatos de actualización. También el [aviso legal de Hacienda](https://www.hacienda.gob.es/es-ES/Paginas/AvisoLegal.aspx).
+- La página del conjunto lo presenta como información pública disponible para su reutilización. Las [condiciones de reutilización de Hacienda](https://www.hacienda.gob.es/es-ES/GobiernoAbierto/Datos%20Abiertos/paginas/Datosabiertos.aspx) fijan la **modalidad básica, sin sujeción a condiciones específicas** (texto literal en la ficha de la idea 3, [`00_ideas.md`](00_ideas.md)).
+- Se aplican sus condiciones generales: citar la fuente y la fecha de actualización, no alterar ni desnaturalizar la información, no sugerir respaldo institucional y conservar los metadatos de actualización. También el [aviso legal de Hacienda](https://www.hacienda.gob.es/es-ES/Paginas/AvisoLegal.aspx).
 - **Uso previsto, transformación y publicación de muestras:** permitidos con esas condiciones. Por tamaño, en el repositorio solo se publica una muestra de 200 expedientes ya transformados, citando la fuente. Los ZIP originales no se suben.
 
 ### Protección y privacidad
@@ -83,6 +83,10 @@ Volumen leído (CPV 72 o 48): **11.768 versiones** de **4.692 expedientes** y **
 
 *Baja concurrencia* = lote desierto o adjudicado con 0-1 ofertas.
 
+**Desglose del 43,6 %:** 4,0 % de lotes desiertos y 39,6 % adjudicados con una sola oferta (1.694 lotes). No hay ningún lote adjudicado con 0 ofertas. Sin negociados, los lotes con una sola oferta bajan al 31,3 %.
+
+**¿Se puede enlazar una desierta con su relicitación?** No de forma fiable con estos datos. El extractor no encontró referencias explícitas a la licitación anterior en los registros candidatos. Buscando por órgano, título y CPV principal salen 164 pares candidatos en septiembre y 1.282 en octubre ([S2](../../radar-oportunidades/docs/S2.md), [S3](../../radar-oportunidades/docs/S3.md)), pero sin validar a mano, y muchos son contratos periódicos parecidos. Por eso el producto se centra en la baja concurrencia y no en las relicitaciones.
+
 ## 5. Decisiones de limpieza
 
 Cada paso queda anotado en un registro dentro del notebook (sección 6) con las filas afectadas y el motivo.
@@ -97,6 +101,20 @@ Cada paso queda anotado en un registro dentro del notebook (sección 6) con las 
 | L6 Columnas | Se eliminan columnas técnicas (`documento`) y se une la fecha y hora de fin de plazo | — | Silver más simple |
 
 **Lo que no se hace, a propósito:** no se imputan nulos, no se eliminan importes altos y no se guardan adjudicatarios (privacidad). Los análisis usan siempre el código original.
+
+**Campos disponibles con la licitación abierta.** El feed publica una versión nueva de cada expediente con cada cambio de estado. La versión marcada con `es_primera_en_plazo` es la primera en estado PUB, es decir, lo que se veía mientras se podían presentar ofertas (1.092 expedientes en la muestra). De esa versión se pueden usar como variables del modelo:
+
+| Grupo | Campos | Nulos en la versión en plazo |
+|---|---|---|
+| Objeto | `cpv_principal`, `cpvs`, `cpv_division`, `cpv_72`, `cpv_48`, `titulo` | 0 % |
+| Procedimiento | `procedimiento`, `procedimiento_negociado`, `urgencia`, `sistema_contratacion`, `tipo_contrato`, `subtipo_contrato`, `n_lotes` | 0 % |
+| Importe | `importe_sin_iva`, `importe_con_iva`, `valor_estimado`, `importe_atipico` | 1,3 % en `importe_sin_iva` |
+| Órgano y lugar | `organo_id`, `tipo_organo`, `nuts`, `lugar` | 0,1 % en `nuts`; 10,4 % en `lugar` |
+| Plazos | `duracion`, `duracion_unidad`, `fin_presentacion` | 4,5 % en duración |
+
+**No se usan como variables**, porque se conocen después del cierre del plazo:
+- toda la tabla de resultados: `resultado`, `ofertas`, `fecha_adjudicacion` e `importe_adjudicacion_sin_iva`, de donde sale solo el objetivo;
+- los campos calculados mirando versiones posteriores: `n_version`, `versiones_en_muestra`, `es_ultima_version` y `tiene_borrado`.
 
 ## 6. Resultados: antes y después
 
