@@ -139,7 +139,7 @@ Salidas: `data/silver/placsp_ti_versiones.parquet`, `data/silver/placsp_ti_resul
 5. **Sesgos de la muestra.** Hay dos que limitan cómo se pueden leer las cifras:
    - **Censura temporal.** Los resultados de la muestra corresponden a lotes que se **resolvieron** en septiembre u octubre, no a las licitaciones que se **abrieron** entonces. De los 1.092 expedientes con versión en plazo, solo 97 tienen ya resultado. Y de los 3.156 expedientes con resultado, solo esos mismos 97 tienen su versión en plazo dentro de los dos meses. Si unos procedimientos se resuelven antes que otros, el reparto por procedimiento del 43,6 % puede estar desplazado. Por eso el 43,6 % describe las resoluciones de esos dos meses y no se puede tomar como la tasa de todas las licitaciones TI.
    - **Cobertura geográfica.** Según el lugar de ejecución de la última versión, Madrid (ES30) reúne 1.540 expedientes (32,8 %), en parte porque ahí están los órganos de la Administración General del Estado. Cataluña (ES51) tiene solo 84 (1,8 %) y el País Vasco (ES21), 34 (0,7 %). Encaja con que algunas comunidades publican en sus propias plataformas, que esta sindicación no recoge. El producto debe avisar de que hay comunidades con cobertura parcial.
-6. **Siguientes pasos:** verificar las etiquetas de códigos (#2), ampliar el histórico (Actividad 2) y validar con un comercial o preventa TI que la salida le ayuda a decidir.
+6. **Siguientes pasos:** ampliar el histórico (Actividad 2) y validar con un comercial o preventa TI que la salida le ayuda a decidir.
 
 ## 8. Cómo reproducir
 
