@@ -68,9 +68,9 @@ Volumen leído (CPV 72 o 48): **11.768 versiones** de **4.692 expedientes** y **
 | Tipo de contrato | Servicios 59,3 %, suministros 40,2 % | — |
 | Importes | Mediana ≈ 96.000 €, p99 ≈ 22,3 M€, máximo 461 M€ (acuerdo marco real). 103 importes ≤ 0 en bruto | Escala logarítmica; los ≤ 0 pasan a nulo y los atípicos solo se marcan |
 | Resultados | Formalizado 56,1 %, adjudicado 39,9 %, desierto 3,0 %. 85 lotes desiertos con ofertas > 0 (ofertas rechazadas) y ningún adjudicado con 0 ofertas | "Desierta sí/no" está muy desequilibrada |
-| Nulos | Lote vacío en el 50,88 % de los resultados (contratos sin lotes); importe de adjudicación nulo en el 4,07 % de los resultados; ofertas nulas en el 0,86 % de los resultados | Esperado; no se imputa |
+| Nulos | Lote vacío en el 50,9 % de los resultados (contratos sin lotes); importe de adjudicación nulo en el 4,1 % de los resultados; ofertas nulas en el 0,9 % de los resultados | Esperado; no se imputa |
 
-**Concurrencia por procedimiento** (lotes TI con resultado, versión limpia):
+**Concurrencia por procedimiento** (lotes TI con resultado; última versión de cada expediente, antes de la limpieza):
 
 | Procedimiento | Lotes | % desiertos | % baja concurrencia | Mediana de ofertas |
 |---|---:|---:|---:|---:|
@@ -85,7 +85,7 @@ Volumen leído (CPV 72 o 48): **11.768 versiones** de **4.692 expedientes** y **
 
 *Baja concurrencia* = lote desierto o adjudicado con 0-1 ofertas.
 
-**Desglose del 43,6 %:** de los 4.275 lotes TI con resultado, el 4,0 % quedó desierto y el 39,6 % se adjudicó con una sola oferta (1.694 lotes). Ningún lote se adjudicó con 0 ofertas. Sin negociados, los lotes con una sola oferta bajan al 31,3 %. El 3,0 % de desiertos del EDA no coincide porque se calcula sobre todos los resultados leídos, de todas las versiones, y no solo sobre la última versión de cada lote.
+**Desglose del 43,6 %:** de los 4.275 lotes TI con resultado, el 4,0 % quedó desierto y el 39,6 % se adjudicó con una sola oferta (1.694 lotes). Ningún lote se adjudicó con 0 ofertas. Sin negociados, los lotes con una sola oferta bajan al 31,3 %. El 3,0 % de desiertos del EDA no coincide porque se calcula sobre todos los resultados leídos, de todas las versiones, y no solo sobre la última versión de cada expediente.
 
 **¿Se puede enlazar una desierta con su relicitación?** No de forma fiable con estos datos. El extractor no encontró referencias explícitas a la licitación anterior en los registros candidatos. Buscando por órgano, título y CPV principal salen 164 pares candidatos en septiembre y 1.282 en octubre ([S2](../../radar-oportunidades/docs/S2.md), [S3](../../radar-oportunidades/docs/S3.md)), pero sin validar a mano. Una revisión rápida de ejemplos mostró que la coincidencia también empareja contratos periódicos o parecidos. Por eso el producto se centra en la baja concurrencia y no en las relicitaciones.
 
