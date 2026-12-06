@@ -87,6 +87,15 @@ Volumen leído (CPV 72 o 48): **11.768 versiones** de **4.692 expedientes** y **
 
 **Desglose del 43,6 %:** de los 4.275 lotes TI con resultado, el 4,0 % quedó desierto y el 39,6 % se adjudicó con una sola oferta (1.694 lotes). Ningún lote se adjudicó con 0 ofertas. Sin negociados, los lotes con una sola oferta bajan al 31,3 %. El 3,0 % de desiertos del EDA no coincide porque se calcula sobre todos los resultados leídos, de todas las versiones, y no solo sobre la última versión de cada expediente.
 
+**Objetivo y baseline** (notebook, 2.8). Se propone **baja concurrencia** como variable objetivo, con los negociados aparte. "Desierto" solo tiene 169 lotes positivos (4,0 %), pocos para entrenar; baja concurrencia tiene 1.863 (43,6 %). Como baseline sin modelo se asigna a cada lote la tasa histórica de su grupo, calculada con los lotes adjudicados antes del 01/09/2026 y evaluada con los de septiembre y octubre:
+
+| Baseline | AUC | AUC sin negociados |
+|---|---:|---:|
+| Tasa por procedimiento | 0,651 | 0,516 |
+| Tasa por órgano (si tiene 5 lotes previos o más; si no, procedimiento) | 0,616 | 0,511 |
+
+El procedimiento ordena algo mejor que el azar (0,5), pero casi todo viene de separar los negociados. La tasa por órgano no ayuda todavía: solo el 28,2 % de los lotes evaluados tiene un órgano con historial suficiente, y cruzar órgano y CPV deja aún menos lotes por grupo. Además, la tasa pasa del 36,3 % en los lotes antiguos al 52,2 % en los recientes (censura temporal). El baseline se recalculará con 12 meses o más; con dos meses solo fija cómo se evaluará el modelo.
+
 **¿Se puede enlazar una desierta con su relicitación?** No de forma fiable con estos datos. El extractor no encontró referencias explícitas a la licitación anterior en los registros candidatos. Buscando por órgano, título y CPV principal salen 164 pares candidatos en septiembre y 1.282 en octubre ([S2](../../radar-oportunidades/docs/S2.md), [S3](../../radar-oportunidades/docs/S3.md)), pero sin validar a mano. Una revisión rápida de ejemplos mostró que la coincidencia también empareja contratos periódicos o parecidos. Por eso el producto se centra en la baja concurrencia y no en las relicitaciones.
 
 ## 5. Decisiones de limpieza

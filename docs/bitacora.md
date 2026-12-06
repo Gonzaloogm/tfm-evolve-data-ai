@@ -34,14 +34,35 @@ Registro de lo que se va haciendo, quién lo hace y dónde está. Sirve para ubi
 | 17/11/2026 | Notebook ejecutado con salidas, sesgos de la muestra y versiones fijadas | Gonzalo | `ed62b5e`, `fd7e28b` |
 | 25/11/2026 | Petición de contactos a empleabilidad (respuesta: buscar por LinkedIn) | Gonzalo | #14 |
 | 30/11/2026 | Script de descarga de PLACSP con SHA-256 | Gonzalo | #19, `fe2f0d4` |
+| 30/11/2026 | Bitácora del proyecto | Gonzalo | `33670b4` |
+| 01/12/2026 | Revisión de las etiquetas de los códigos: intercambio de los tipos 31/32 y etiquetas de resultado, README y ficha | Vanessa | #16, `675d31c` … `af62fa2` |
+| 01/12/2026 | Comprobación en los XML de la versión de lista que cita cada código (estado 2.04, procedimiento 2.07, tipo 2.08, resultado 2.09) | Gonzalo | #16 |
+| 02/12/2026 | Reapertura de #16 con tres puntos pendientes: PUB/EV, mención a #2 en la ficha y reejecutar el notebook | Gonzalo | #16 |
+| 04/12/2026 | Etiquetas de PUB y EV según la lista 2.04 | Vanessa | `82180fc` |
+| 05/12/2026 | Revisión de #1-#4 en las issues | Ricardo | #1-#4 |
+| 05/12/2026 | Cierre de #2-#4: desglose del 43,6 %, enlace desierta-relicitación, campos disponibles en plazo y condiciones de reutilización | Gonzalo | `cf9ced0`, `159175d` |
+| 05-06/12/2026 | Revisión cruzada: cifras de la ficha contra el notebook, nulos en bruto, nota de los procedimientos minoritarios, quitar la mención a #2 y ejecución desde cero siguiendo el README | Vanessa | #17, `71cb317` … `c703a03` |
+| 06/12/2026 | Base de la tabla de concurrencia (última versión, antes de la limpieza) y redondeo de los nulos | Gonzalo | `23053b8` |
+| 06/12/2026 | Etiquetas de procedimiento 7 y 12, y retirada de los códigos que no están en las listas citadas; notebook reejecutado (salidas y muestras sin cambios) | Gonzalo | #16 |
+| 06/12/2026 | Variable objetivo, clase minoritaria y baseline (notebook, 2.8) | Gonzalo | #6 |
+| 06/12/2026 | Lecturas de los gráficos de 2.3 a 2.7 y celda que respalda las cifras de la ficha calculadas sobre la silver | Gonzalo | #17 |
+| 06/12/2026 | Entrega en Classroom | Todos | #18 |
 
-### Pendiente a 30/11/2026
+### Reparto de tareas de la Actividad 1
+
+Plazos fijados por cada responsable en el chat del equipo el 30/11. El 04/12 se envió un recordatorio con fecha límite el 05/12 a las 12:00.
+
+| Tarea | Responsable | Asignada | Plazo | Cómo se cerró |
+|---|---|---|---|---|
+| Descargar y parsear un mes de PLACSP (#1) | Ricardo | 09/11 | — | Ricardo, 09/11 |
+| Concurrencia, versión en plazo y condiciones de reutilización (#2-#4) | Ricardo | 09/11 | 01/12 | Revisión de Ricardo el 05/12; completadas y cerradas por Gonzalo el 05/12 |
+| Etiquetas de los códigos (#16) | Vanessa | 25/11 | 01/12 | Vanessa corrigió 31/32, resultados y PUB/EV; Gonzalo, procedimientos 7 y 12 y códigos sobrantes el 06/12 |
+| Revisión cruzada (#17) | Vanessa | 25/11 | 03/12 | Vanessa revisó cifras y ejecución el 06/12; Gonzalo añadió las lecturas y la celda de cifras |
+| Variable objetivo (#6) | Vanessa | 09/11 | 01/12 | Gonzalo, 06/12 |
+| Entrega en Classroom (#18) | Gonzalo | 25/11 | 06/12 | 06/12 |
+
+### Pendiente a 06/12/2026
 
 | Tarea | Responsable | Estado |
 |---|---|---|
-| Revisión de #1-#4 | Ricardo | En revisión |
-| Revisión de la variable objetivo (#6) | Vanessa | En revisión |
-| Verificar las etiquetas de los códigos (#16) | Vanessa | Por hacer |
-| Revisión cruzada de la ficha y el notebook (#17) | Vanessa | Por hacer |
-| Entrega en Classroom (#18) | Gonzalo | Por hacer |
-| Entrevista con una consultora TI (#5) | Todos | Por hacer |
+| Entrevista con una consultora TI (#5) | Todos | En espera |

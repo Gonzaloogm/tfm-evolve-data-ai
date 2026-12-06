@@ -3,26 +3,20 @@ Etiquetas legibles de los códigos CODICE utilizados en PLACSP.
 
 Los cálculos del proyecto se realizan siempre sobre los códigos originales,
 no sobre sus etiquetas descriptivas.
-Las etiquetas se han recopilado y contrastado a partir de las listas oficiales
-de códigos CODICE/PLACSP y de la documentación consultada. Si un código no
-aparece aquí, se etiqueta como "desconocido" y se conserva el código original.
+Las etiquetas siguen las listas de códigos que cita cada XML de la sindicación:
+estado (SyndicationContractFolderStatusCode 2.04), procedimiento
+(SyndicationTenderingProcessCode 2.07), tipo de contrato (ContractCode 2.08)
+y resultado (TenderResultCode 2.09). Si un código no aparece aquí, se etiqueta
+como "desconocido" y se conserva el código original.
 """
 
 ESTADO = {
-    "CREA": "Creada",
-    "PRE": "Anuncio Previo",
+    "PRE": "Anuncio previo",
     "PUB": "En plazo",
-    "EV_PRE": "Evaluación Previa",
-    "EV_PRE_DEF": "Evaluación Previa",
     "EV": "Pendiente de adjudicación",
-    "EV_DEF": "Evaluación",
-    "ADJ_PAR": "Adjudicada parcialmente",
     "ADJ": "Adjudicada",
-    "PAR_RES": "Resolución Provisional",
-    "RES_PAR": "Resuelta parcialmente",
     "RES": "Resuelta",
     "ANUL": "Anulada",
-    "CERR": "Cerrada",
 }
 
 PROCEDIMIENTO = {
@@ -32,14 +26,13 @@ PROCEDIMIENTO = {
     "4": "Negociado con publicidad",
     "5": "Diálogo competitivo",
     "6": "Contrato menor",
-    "7": "Basado en acuerdo marco",
+    "7": "Derivado de acuerdo marco",
     "8": "Concurso de proyectos",
     "9": "Abierto simplificado",
     "10": "Asociación para la innovación",
     "11": "Derivado de asociación para la innovación",
-    "12": "Basado en sistema dinámico de adquisición",
+    "12": "Basado en un sistema dinámico de adquisición",
     "13": "Licitación con negociación",
-    "14": "Abierto simplificado abreviado",
     "100": "Normas internas",
     "999": "Otros",
 }
@@ -60,7 +53,6 @@ TIPO_CONTRATO = {
     "32": "Concesión de obras",
     "40": "Colaboración entre el sector público y sector privado",
     "50": "Patrimonial",
-    "999": "Otros",
 }
 
 RESULTADO = {
@@ -74,7 +66,7 @@ RESULTADO = {
     "8": "Adjudicado",
     "9": "Formalizado",
     "10": "Licitador mejor valorado",
-    "11": "Encargo Formalizado"
+    "11": "Encargo formalizado",
 }
 
 # Resultados que cierran un lote y se usan para medir concurrencia.
