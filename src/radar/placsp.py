@@ -76,6 +76,16 @@ def _organo_id(party: ET.Element | None) -> str | None:
     return ids[0].text.strip() if ids and ids[0].text else None
 
 
+def _identificador(party: ET.Element | None, esquema: str) -> str | None:
+    """Identificador del órgano con el esquema indicado (ID_PLATAFORMA, DIR3 o NIF)."""
+    if party is None:
+        return None
+    for nodo in party.findall("cac:PartyIdentification/cbc:ID", NS):
+        if nodo.attrib.get("schemeName") == esquema and nodo.text:
+            return nodo.text.strip()
+    return None
+
+
 def leer_entrada(entrada: ET.Element) -> tuple[dict, list[dict]]:
     """Convierte una entrada Atom en una fila de versión y sus filas de resultado por lote."""
     cfs = entrada.find("cac-place-ext:ContractFolderStatus", NS)
@@ -95,6 +105,11 @@ def leer_entrada(entrada: ET.Element) -> tuple[dict, list[dict]]:
         "estado": _texto(cfs, "cbc-place-ext:ContractFolderStatusCode"),
         "organo_nombre": _texto(party, "cac:PartyName/cbc:Name"),
         "organo_id": _organo_id(party),
+        # organo_id toma el NIF cuando falta el DIR3, y un mismo NIF puede tener
+        # varios órganos. ID_PLATAFORMA (perfil del contratante) identifica cada uno.
+        "organo_plataforma": _identificador(party, "ID_PLATAFORMA"),
+        "organo_dir3": _identificador(party, "DIR3"),
+        "organo_nif": _identificador(party, "NIF"),
         "tipo_organo": _texto(parte, "cbc:ContractingPartyTypeCode"),
         "tipo_contrato": _texto(proyecto, "cbc:TypeCode"),
         "subtipo_contrato": _texto(proyecto, "cbc:SubTypeCode"),

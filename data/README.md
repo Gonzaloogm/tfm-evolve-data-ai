@@ -67,7 +67,7 @@ Alcance: versiones de expedientes con algún CPV **72** (servicios TI) o **48** 
 | `expediente` | texto | Número de expediente del órgano (`ContractFolderID`) |
 | `titulo`, `enlace` | texto | Título y enlace público de la licitación |
 | `estado`, `estado_desc` | texto | Estado de la versión (PUB en plazo, EV, ADJ, RES, ANUL, PRE) |
-| `organo_nombre`, `organo_id`, `tipo_organo` | texto | Órgano de contratación (organismo público) e identificador DIR3 |
+| `organo_nombre`, `organo_id`, `tipo_organo` | texto | Órgano de contratación (organismo público) e identificador: DIR3 o, si falta, NIF. Un mismo NIF puede corresponder a varios órganos (ver `docs/decisiones.md`, 08/12/2026) |
 | `tipo_contrato`, `tipo_contrato_desc`, `subtipo_contrato` | texto | Tipo de contrato (servicios, suministros...) |
 | `importe_sin_iva`, `importe_con_iva`, `valor_estimado` | decimal (€) | Presupuesto base de licitación y valor estimado. Nulo si falta o es ≤ 0 |
 | `importe_invalido`, `importe_atipico` | booleano | Importe ≤ 0 original / importe por encima del percentil 99,9 |
