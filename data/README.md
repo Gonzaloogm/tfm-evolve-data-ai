@@ -35,6 +35,32 @@ Si falla la descarga (periodo aún no publicado, error de certificado en algunas
 
    PLACSP puede regenerar los ficheros mensuales. Si el hash no coincide, el resultado puede variar ligeramente; anota la fecha de descarga.
 
+## Ficheros usados
+
+Los 13 ZIP mensuales de la Actividad 2 (de octubre de 2025 a octubre de 2026). Los de la Actividad 1 son los dos últimos. Para descargarlos todos:
+
+```bash
+python src/radar/descargar.py 202510 202511 202512 202601 202602 202603 202604 202605 202606 202607 202608 202609 202610
+```
+
+| Periodo | Tamaño | SHA-256 | Descarga |
+|---|---|---|---|
+| `202510` | 182 MB | `83711c7e7e9a1367f5bfe2e704dd34cc281997c1c83dceae0d44a1f550bee898` | 10/12/2026 |
+| `202511` | 217 MB | `0f9b52eceafee0313dbc9962caf058e2c060169675103fa7cd3b9eddf7936bcd` | 10/12/2026 |
+| `202512` | 179 MB | `e70bd18cf02e179086644fc4e2e31ce7c45b279a8d4527d76c147c1e42971756` | 10/12/2026 |
+| `202601` | 159 MB | `7ce450e8acaeda88bd2c0f0f79193c7ae68d2fbf842dc9634f82bd84a357c796` | 10/12/2026 |
+| `202602` | 168 MB | `b3414e3c08dae6fd230d980be937aac61d474cda531e2a23c6555e47914bd05e` | 10/12/2026 |
+| `202603` | 195 MB | `82146676d60a58bbd3041883ddcf35ba09ec2361a7e3085a7af49c959a32e77d` | 10/12/2026 |
+| `202604` | 183 MB | `0ee7d079f41ac0c130d1fefc6cc01a72b3e1acbfc7ec37d47233bac18ed63ccd` | 10/12/2026 |
+| `202605` | 198 MB | `318179b51f525a3d70d067c25b7cbe285a618d125599b9a6aa1caa6b9ebe5d79` | 10/12/2026 |
+| `202606` | 216 MB | `bedeeaa85527fa111b29ad6fb9391523820624b2dac2884599c3c710b700024a` | 10/12/2026 |
+| `202607` | 192 MB | `30f65786e0d0cf7fe60662257bfb732bf0e09c592c06eeacc9b91a73a8b0f29a` | 10/12/2026 |
+| `202608` | 160 MB | `8102117be989b4c8289f731281da12f8bd25eb102a403a3bd464f43989e51b05` | 10/12/2026 |
+| `202609` | 303 MB | `1d3730f0c8c77642f142fbe268ca802cb6af89443e615d8ba2bc68c57dd6d500` | 15/11/2026 |
+| `202610` | 194 MB | `ff33e8c0bd02fbd900589131137d7a2728a8f433c7e851a26edc8deb7b7afc4f` | 15/11/2026 |
+
+Comprueba los hashes con `shasum -a 256 data/raw/placsp/*.zip` (en Windows, `Get-FileHash`). Si PLACSP regenera un fichero, el hash cambia y las cifras pueden variar ligeramente.
+
 ## Cómo generar la capa silver
 
 Desde la raíz del repositorio, con el entorno instalado (`pip install -r requirements.txt`).
@@ -45,7 +71,7 @@ Desde la raíz del repositorio, con el entorno instalado (`pip install -r requir
 python src/radar/pipeline.py 202510 202610
 ```
 
-El script lee cada ZIP una sola vez y guarda lo extraído en `data/raw/placsp/extraido/<AAAAMM>/`, así que al añadir un mes solo se lee ese. Después aplica la limpieza de `src/radar/limpieza.py` (los pasos L1 a L6 del notebook, sin cambios, más L7 y L8), comprueba la silver y solo la escribe si todas las comprobaciones pasan. Sin argumentos usa todos los ZIP de la carpeta. La primera vez tarda unos minutos por mes; con la extracción hecha, menos de un minuto.
+El script lee cada ZIP una sola vez y guarda lo extraído en `data/raw/placsp/extraido/<AAAAMM>/`, así que al añadir un mes solo se lee ese. Después aplica la limpieza de `src/radar/limpieza.py` (los pasos L1 a L6 del notebook, sin cambios, más L7 y L8), comprueba la silver y solo la escribe si todas las comprobaciones pasan. Sin argumentos usa todos los ZIP de la carpeta. La primera vez tarda unos 30 segundos por mes; con la extracción hecha, un par de segundos.
 
 **Actividad 1 (septiembre y octubre de 2026).** El notebook documenta el proceso con el EDA:
 
@@ -78,7 +104,7 @@ Alcance: versiones de expedientes con algún CPV **72** (servicios TI) o **48** 
 | `titulo`, `enlace` | texto | Título y enlace público de la licitación |
 | `estado`, `estado_desc` | texto | Estado de la versión (PUB en plazo, EV, ADJ, RES, ANUL, PRE) |
 | `organo_nombre`, `organo_id`, `tipo_organo` | texto | Órgano de contratación (organismo público) e identificador: DIR3 o, si falta, NIF. Un mismo NIF puede corresponder a varios órganos (ver `docs/decisiones.md`, 08/12/2026) |
-| `organo_plataforma`, `organo_dir3`, `organo_nif` | texto | Identificadores del órgano por separado: perfil del contratante en PLACSP (`ID_PLATAFORMA`), DIR3 y NIF. Solo en la silver del pipeline |
+| `organo_plataforma`, `organo_dir3`, `organo_nif` | texto | Identificadores del órgano por separado: perfil del contratante en PLACSP (`ID_PLATAFORMA`), DIR3 y NIF |
 | `organo_clave`, `organo_clave_origen` | texto | Clave del órgano para gold (L7): `ID_PLATAFORMA`, o el de su nombre exacto si la versión no lo trae y el nombre corresponde a un único perfil. Origen: `ID_PLATAFORMA` o `nombre`; nula si no se puede asignar. Solo en la silver del pipeline |
 | `tipo_contrato`, `tipo_contrato_desc`, `subtipo_contrato` | texto | Tipo de contrato (servicios, suministros...) |
 | `importe_sin_iva`, `importe_con_iva`, `valor_estimado` | decimal (€) | Presupuesto base de licitación y valor estimado. Nulo si falta o es ≤ 0 |
