@@ -77,3 +77,4 @@ Plazos fijados por cada responsable en el chat del equipo el 30/11. El 04/12 se 
 | 15/12/2026 | Pipeline de varios meses (`limpieza.py`, `pipeline.py`), equivalencia con la silver de la Actividad 1 y silver de 13 meses | Gonzalo | #21 |
 | 15/12/2026 | Borrador del modelo de datos de gold y diagrama (`docs/modelo_datos.md`) | Gonzalo | #23 |
 | 15/12/2026 | Prueba de ejecución desde un clon limpio: notebook de la Actividad 1 reejecutado desde los ZIP con el parser actual (mismas cifras; 3 columnas de órgano más en la extracción y en la muestra) y tabla de los 13 ZIP con su SHA-256 | Gonzalo | #20, #21 |
+| 15/12/2026 | Cambio del motor de gold a PostgreSQL en Docker, con esquemas `silver` y `gold` | Gonzalo | #23, #24 |

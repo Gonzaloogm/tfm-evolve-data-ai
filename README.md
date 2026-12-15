@@ -55,12 +55,12 @@ flowchart LR
     B -->|placsp.py<br/>solo CPV 72 y 48| C[("extraído<br/>texto por mes")]
     C -->|limpieza.py<br/>L1-L8| D{"validar"}
     D -->|todo OK| E[("silver<br/>versiones y resultados<br/>parquet")]
-    E -.->|Actividad 2<br/>carga y vistas| F[("gold<br/>MySQL")]
+    E -.->|Actividad 2<br/>carga y vistas| F[("gold<br/>PostgreSQL")]
     C -.->|Actividad 1<br/>EDA y limpieza| N["notebooks/<br/>01_python.ipynb"]
     N -.-> E
 ```
 
-`src/radar/pipeline.py` encadena extracción, limpieza, validación y guardado con un solo comando. El notebook de la Actividad 1 hace lo mismo con dos meses y explica cada paso. La capa gold en MySQL se construye en la Actividad 2.
+`src/radar/pipeline.py` encadena extracción, limpieza, validación y guardado con un solo comando. El notebook de la Actividad 1 hace lo mismo con dos meses y explica cada paso. La capa gold se construye en la Actividad 2 en PostgreSQL, levantado con Docker (ver [docs/modelo_datos.md](docs/modelo_datos.md)).
 
 ## Estructura del repositorio
 

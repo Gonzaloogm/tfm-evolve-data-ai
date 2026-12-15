@@ -1,24 +1,28 @@
 # Modelo de datos de la capa gold
 
-Estado: **borrador** (15/12/2026) · Issue #23 · Motor: MySQL 8
+Estado: **borrador** (15/12/2026) · Issue #23 · Motor: PostgreSQL 15 en Docker
 
 La capa gold responde a la pregunta del producto: **¿qué licitaciones TI abiertas tienen más riesgo de quedarse con poca o ninguna competencia?** Para eso necesita, por cada lote, lo que se sabía mientras la licitación estaba en plazo y lo que pasó al final. Las tablas guardan hechos con su granularidad. Lo calculado (la variable objetivo y las tasas históricas) va en vistas, como se explicó en la clase del 01/12.
 
 Todas las cifras de este documento salen de la silver de 13 meses (ZIP de 2025-10 a 2026-10, generada con `src/radar/pipeline.py`).
 
-## Flujo dentro de MySQL
+## Flujo dentro de PostgreSQL
 
 ```mermaid
 flowchart LR
-    S["silver<br/>parquet"] -->|"carga en Python<br/>(#24)"| ST[("silver_versiones<br/>silver_resultados")]
-    ST -->|"02_generar_gold.sql<br/>(#25)"| G[("organo · licitacion · lote<br/>cpv · licitacion_cpv · catálogos")]
+    S["silver<br/>parquet"] -->|"carga en Python<br/>(#24)"| ST[("esquema silver<br/>versiones · resultados")]
+    ST -->|"02_generar_gold.sql<br/>(#25)"| G[("esquema gold<br/>organo · licitacion · lote<br/>cpv · licitacion_cpv · catálogos")]
     G -->|"03_vistas.sql<br/>(#25)"| V["v_lotes_modelo<br/>v_tasa_organo_mes<br/>v_radar_abiertos"]
     G --> C["04_validar_gold.sql<br/>(#26)"]
     V --> U["05_consultas_uso.sql<br/>(#27)"]
 ```
 
-1. Python copia las dos tablas de la silver tal cual en `silver_versiones` y `silver_resultados`. La carga borra y vuelve a cargar, así que repetirla no duplica filas.
-2. Las tablas de gold se rellenan con SQL a partir de esas dos tablas. Así todas las reglas de este documento quedan escritas en SQL y se pueden revisar en un único sitio.
+La base tiene un esquema por capa, para que la arquitectura medallón se vea también dentro de PostgreSQL:
+
+1. **`silver`**: Python copia las dos tablas de la silver tal cual en `silver.versiones` y `silver.resultados`. La carga vacía las tablas y las vuelve a llenar, así que repetirla no duplica filas.
+2. **`gold`**: las tablas y vistas de este documento se rellenan con SQL a partir del esquema `silver`. Así todas las reglas quedan escritas en SQL y se pueden revisar en un único sitio.
+
+El entorno se levanta con Docker (`docker compose up -d`), con la misma imagen de PostgreSQL que en clase. Usuario y contraseña van en un `.env` que no se sube al repositorio (#24).
 
 ## Diagrama entidad-relación
 
@@ -47,9 +51,9 @@ erDiagram
         varchar procedimiento FK
         varchar tipo_contrato FK
         char cpv_principal FK
-        decimal importe_sin_iva
-        datetime fecha_rasgos
-        datetime fin_presentacion
+        numeric importe_sin_iva
+        timestamptz fecha_rasgos
+        timestamp fin_presentacion
         varchar origen_rasgos
         varchar ultimo_estado FK
     }
@@ -98,7 +102,7 @@ En el diagrama solo aparecen las columnas principales. El detalle está en las t
 
 Clave: `organo_id` = ID_PLATAFORMA, que identifica el perfil del contratante (ver `decisiones.md`, 08/12). Son 2.616 órganos en gold.
 
-| Columna | Tipo MySQL | Nulo | Origen y regla |
+| Columna | Tipo PostgreSQL | Nulo | Origen y regla |
 |---|---|---|---|
 | `organo_id` | `VARCHAR(20)` PK | No | `organo_clave` de la silver |
 | `nombre` | `VARCHAR(300)` | No | Nombre de la versión más reciente: 25 órganos cambian de nombre en 13 meses |
@@ -113,7 +117,7 @@ Las columnas de rasgos salen de **una sola versión** del expediente, la «versi
 - la **primera versión en plazo** (`es_primera_en_plazo`), si el expediente la tiene dentro de la ventana (7.464 expedientes);
 - si no la tiene, la **primera versión** de la ventana (11.733 expedientes). Casi todos se publicaron antes de octubre de 2025 y aparecen ya adjudicados o resueltos. Sirven para las tasas históricas, pero **no para entrenar**, porque sus rasgos pueden traer información posterior al plazo. `origen_rasgos` los distingue.
 
-| Columna | Tipo MySQL | Nulo | Origen y regla |
+| Columna | Tipo PostgreSQL | Nulo | Origen y regla |
 |---|---|---|---|
 | `atom_id` | `VARCHAR(100)` PK | No | Identificador del expediente en el feed (máx. 83 caracteres) |
 | `expediente` | `VARCHAR(60)` | Sí | Número de expediente del órgano |
@@ -124,40 +128,40 @@ Las columnas de rasgos salen de **una sola versión** del expediente, la «versi
 | `tipo_contrato` | `VARCHAR(3)` FK → `cat_tipo_contrato` | Sí | |
 | `subtipo_contrato` | `VARCHAR(4)` | Sí | |
 | `cpv_principal` | `CHAR(8)` FK → `cpv` | Sí | |
-| `importe_sin_iva`, `importe_con_iva`, `valor_estimado` | `DECIMAL(15,2)` | Sí | Máximo observado: 2.646 M€ |
+| `importe_sin_iva`, `importe_con_iva`, `valor_estimado` | `NUMERIC(15,2)` | Sí | Máximo observado: 2.646 M€ |
 | `importe_atipico` | `BOOLEAN` | No | Por encima del p99,9 (L3) |
 | `nuts` | `VARCHAR(5)` | Sí | |
 | `lugar` | `VARCHAR(60)` | Sí | |
-| `duracion` | `DECIMAL(8,2)` | Sí | |
+| `duracion` | `NUMERIC(8,2)` | Sí | |
 | `duracion_unidad` | `VARCHAR(3)` | Sí | MON, ANN, DAY |
 | `urgencia`, `sistema_contratacion` | `VARCHAR(2)` | Sí | |
-| `n_lotes` | `SMALLINT UNSIGNED` | Sí | 0 si no está dividido en lotes (máx. 157) |
-| `fin_presentacion` | `DATETIME` | Sí | Fin del plazo de ofertas |
-| `fecha_rasgos` | `DATETIME` | No | `updated` de la versión de rasgos (UTC) |
+| `n_lotes` | `SMALLINT`, `CHECK (>= 0)` | Sí | 0 si no está dividido en lotes (máx. 157) |
+| `fin_presentacion` | `TIMESTAMP` | Sí | Fin del plazo de ofertas, en hora local como viene en el XML |
+| `fecha_rasgos` | `TIMESTAMPTZ` | No | `updated` de la versión de rasgos (UTC) |
 | `origen_rasgos` | `VARCHAR(15)` | No | `en_plazo` o `primera_version` |
 | `ultimo_estado` | `VARCHAR(4)` FK → `cat_estado` | No | Estado de la última versión de la ventana. **No es un rasgo:** sirve para saber si sigue abierta |
-| `ultima_actualizacion` | `DATETIME` | No | `updated` de la última versión. Tampoco es un rasgo |
-| `n_versiones` | `SMALLINT UNSIGNED` | No | Versiones del expediente en la ventana |
+| `ultima_actualizacion` | `TIMESTAMPTZ` | No | `updated` de la última versión. Tampoco es un rasgo |
+| `n_versiones` | `SMALLINT`, `CHECK (> 0)` | No | Versiones del expediente en la ventana |
 | `tiene_borrado` | `BOOLEAN` | No | Tiene aviso de borrado en el feed |
 
 ### `lote` · una fila por lote con resultado (`atom_id` + `lote_id`)
 
-| Columna | Tipo MySQL | Nulo | Origen y regla |
+| Columna | Tipo PostgreSQL | Nulo | Origen y regla |
 |---|---|---|---|
 | `atom_id` | `VARCHAR(100)` PK, FK → `licitacion` | No | |
 | `lote_id` | `VARCHAR(10)` PK | No | Número de lote, o `0` si el expediente no tiene lotes (L8) |
 | `resultado` | `VARCHAR(3)` FK → `cat_resultado` | No | Resultado final (ver regla abajo) |
-| `ofertas` | `SMALLINT UNSIGNED` | Sí | Ofertas recibidas (máx. 205) |
+| `ofertas` | `SMALLINT`, `CHECK (>= 0)` | Sí | Ofertas recibidas (máx. 205) |
 | `fecha_adjudicacion` | `DATE` | Sí | |
-| `importe_adjudicacion_sin_iva` | `DECIMAL(15,2)` | Sí | |
-| `n_resultados` | `SMALLINT UNSIGNED` | No | Filas de resultado agrupadas: más de 1 en acuerdos marco con varios adjudicatarios |
-| `fecha_resultado` | `DATETIME` | No | `updated` de la versión de la que sale el resultado |
+| `importe_adjudicacion_sin_iva` | `NUMERIC(15,2)` | Sí | |
+| `n_resultados` | `SMALLINT`, `CHECK (> 0)` | No | Filas de resultado agrupadas: más de 1 en acuerdos marco con varios adjudicatarios |
+| `fecha_resultado` | `TIMESTAMPTZ` | No | `updated` de la versión de la que sale el resultado |
 
 **Regla del resultado final.** Para cada lote se toma la **versión más reciente que trae resultado de ese lote**. Si esa versión trae varias filas del mismo lote (acuerdos marco con varios adjudicatarios), se queda la de menor `orden_resultado` y `n_resultados` guarda cuántas había. Dentro de un mismo lote y versión las ofertas y la fecha de adjudicación nunca cambian. El resultado solo cambia en 184 lotes, y en 183 de ellos es 8/9 (adjudicado o formalizado), que para la variable objetivo significan lo mismo.
 
 ### `cpv` y `licitacion_cpv` · relación N:M
 
-| Tabla | Columna | Tipo MySQL | Nulo | Regla |
+| Tabla | Columna | Tipo PostgreSQL | Nulo | Regla |
 |---|---|---|---|---|
 | `cpv` | `cpv` | `CHAR(8)` PK | No | 2.185 códigos distintos en gold |
 | `cpv` | `division` | `CHAR(2)` | No | Dos primeros dígitos |
@@ -186,8 +190,8 @@ La tabla `cpv` solo guarda el código y la división. Las descripciones oficiale
 - **Versiones sin ID_PLATAFORMA (95, todas de 2021-09).** L7 recupera 76 por el nombre exacto del órgano. Las 19 restantes no tienen órgano y gold las excluye: son 18 licitaciones y 13 lotes, todos de 2021. Lo comprueba un control en `04_validar_gold.sql`.
 - **Lotes sin resultado dentro de la ventana.** Si una licitación no tiene resultado al final de la ventana (31/10/2026), **no tiene filas en `lote`**: está pendiente, no es negativa ni positiva. No entra en el entrenamiento y aparece en `v_radar_abiertos` si sigue en plazo. Son 1.731 licitaciones con versión en plazo y sin resultado, sobre todo las publicadas en los últimos meses (censura temporal).
 - **Resultados que no cierran el lote** (desistimiento 257, renuncia 66). Se guardan en `lote`, pero las vistas del objetivo los excluyen porque el lote no llegó a competir.
-- **Columnas constantes fuera de gold.** En los 13 meses, `moneda` es siempre `EUR` y `adjudicado_sin_ofertas` siempre falso. No pasan a gold, y un control en `04_validar_gold.sql` comprueba sobre `silver_*` que siguen constantes. Si un mes nuevo trae otro valor, el control falla y se revisa el modelo.
-- **Fuera de gold por diseño:** los adjudicatarios, que no se extraen nunca, y las columnas técnicas (`archivo`, `n_version`, marcas de versión). La trazabilidad queda en `silver_versiones`.
+- **Columnas constantes fuera de gold.** En los 13 meses, `moneda` es siempre `EUR` y `adjudicado_sin_ofertas` siempre falso. No pasan a gold, y un control en `04_validar_gold.sql` comprueba sobre el esquema `silver` que siguen constantes. Si un mes nuevo trae otro valor, el control falla y se revisa el modelo.
+- **Fuera de gold por diseño:** los adjudicatarios, que no se extraen nunca, y las columnas técnicas (`archivo`, `n_version`, marcas de versión). La trazabilidad queda en `silver.versiones`.
 
 ## Vistas (#25)
 
