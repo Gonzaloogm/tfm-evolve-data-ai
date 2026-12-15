@@ -75,3 +75,4 @@ Plazos fijados por cada responsable en el chat del equipo el 30/11. El 04/12 se 
 | 08/12/2026 | Tablero de la Actividad 2 (#20-#31) con responsables y fechas | Gonzalo | [tablero](https://github.com/users/Gonzaloogm/projects/2) |
 | 10/12/2026 | Descarga de los 11 meses que faltaban (2025-10 a 2026-08), con integridad y SHA-256 comprobados | Gonzalo | #20 |
 | 15/12/2026 | Pipeline de varios meses (`limpieza.py`, `pipeline.py`), equivalencia con la silver de la Actividad 1 y silver de 13 meses | Gonzalo | #21 |
+| 15/12/2026 | Borrador del modelo de datos de gold y diagrama (`docs/modelo_datos.md`) | Gonzalo | #23 |
