@@ -37,26 +37,36 @@ Si falla la descarga (periodo aún no publicado, error de certificado en algunas
 
 ## Cómo generar la capa silver
 
-Desde la raíz del repositorio, con el entorno instalado (`pip install -r requirements.txt`):
+Desde la raíz del repositorio, con el entorno instalado (`pip install -r requirements.txt`).
+
+**Actividad 2 (13 meses, de octubre de 2025 a octubre de 2026).** Descarga los 13 ZIP con `descargar.py` y ejecuta:
+
+```bash
+python src/radar/pipeline.py 202510 202610
+```
+
+El script lee cada ZIP una sola vez y guarda lo extraído en `data/raw/placsp/extraido/<AAAAMM>/`, así que al añadir un mes solo se lee ese. Después aplica la limpieza de `src/radar/limpieza.py` (los pasos L1 a L6 del notebook, sin cambios, más L7 y L8), comprueba la silver y solo la escribe si todas las comprobaciones pasan. Sin argumentos usa todos los ZIP de la carpeta. La primera vez tarda unos minutos por mes; con la extracción hecha, menos de un minuto.
+
+**Actividad 1 (septiembre y octubre de 2026).** El notebook documenta el proceso con el EDA:
 
 ```bash
 jupyter nbconvert --to notebook --execute --inplace notebooks/01_python.ipynb
 ```
 
-O abre `notebooks/01_python.ipynb` y ejecuta todas las celdas en orden. La primera lectura de los ZIP tarda varios minutos; después se reutiliza la copia extraída.
+Los dos escriben los mismos ficheros en `data/silver/`. `placsp_ti_resumen.json` indica con qué ZIP se generó la silver: antes de cargar gold, comprueba que son los 13 meses y, si no, vuelve a lanzar el pipeline. Con los ZIP de septiembre y octubre, el pipeline da exactamente la silver del notebook, más las columnas nuevas de L7 y L8.
 
 ## Estructura local
 
 | Carpeta | Contenido | ¿En git? |
 |---|---|---|
 | `data/raw/placsp/` | ZIP originales, sin modificar | No |
-| `data/raw/placsp/extraido/` | Tablas extraídas de los ZIP, como texto y sin limpiar (parquet). Se regeneran desde los ZIP | No |
+| `data/raw/placsp/extraido/` | Tablas extraídas de los ZIP, como texto y sin limpiar (parquet). Las del notebook en la raíz y las del pipeline en una subcarpeta por mes. Se regeneran desde los ZIP | No |
 | `data/silver/` | Capa silver: datos limpios de licitaciones TI (parquet) y resumen JSON | No |
 | `data/muestras/` | Muestra de 200 expedientes de la silver en CSV, para revisar sin ejecutar | **Sí** |
 
 ## Capa silver
 
-Alcance: versiones de expedientes con algún CPV **72** (servicios TI) o **48** (paquetes de software) presentes en los ZIP de septiembre y octubre de 2026.
+Alcance: versiones de expedientes con algún CPV **72** (servicios TI) o **48** (paquetes de software) presentes en los ZIP usados: de octubre de 2025 a octubre de 2026 con el pipeline, septiembre y octubre de 2026 con el notebook de la Actividad 1.
 
 ### `placsp_ti_versiones.parquet` — una fila por versión de expediente (`atom_id` + `updated`)
 
@@ -68,6 +78,8 @@ Alcance: versiones de expedientes con algún CPV **72** (servicios TI) o **48** 
 | `titulo`, `enlace` | texto | Título y enlace público de la licitación |
 | `estado`, `estado_desc` | texto | Estado de la versión (PUB en plazo, EV, ADJ, RES, ANUL, PRE) |
 | `organo_nombre`, `organo_id`, `tipo_organo` | texto | Órgano de contratación (organismo público) e identificador: DIR3 o, si falta, NIF. Un mismo NIF puede corresponder a varios órganos (ver `docs/decisiones.md`, 08/12/2026) |
+| `organo_plataforma`, `organo_dir3`, `organo_nif` | texto | Identificadores del órgano por separado: perfil del contratante en PLACSP (`ID_PLATAFORMA`), DIR3 y NIF. Solo en la silver del pipeline |
+| `organo_clave`, `organo_clave_origen` | texto | Clave del órgano para gold (L7): `ID_PLATAFORMA`, o el de su nombre exacto si la versión no lo trae y el nombre corresponde a un único perfil. Origen: `ID_PLATAFORMA` o `nombre`; nula si no se puede asignar. Solo en la silver del pipeline |
 | `tipo_contrato`, `tipo_contrato_desc`, `subtipo_contrato` | texto | Tipo de contrato (servicios, suministros...) |
 | `importe_sin_iva`, `importe_con_iva`, `valor_estimado` | decimal (€) | Presupuesto base de licitación y valor estimado. Nulo si falta o es ≤ 0 |
 | `importe_invalido`, `importe_atipico` | booleano | Importe ≤ 0 original / importe por encima del percentil 99,9 |
@@ -91,7 +103,8 @@ Alcance: versiones de expedientes con algún CPV **72** (servicios TI) o **48** 
 | Campo | Tipo | Descripción |
 |---|---|---|
 | `atom_id`, `updated` | texto / fecha | Versión a la que pertenece (clave externa a versiones) |
-| `orden_resultado`, `lote` | entero / texto | Orden del resultado en la versión e identificador del lote |
+| `orden_resultado`, `lote` | entero / texto | Orden del resultado en la versión e identificador del lote (vacío si el expediente no está dividido en lotes) |
+| `lote_id` | texto | Identificador del lote para gold (L8): `lote`, o `0` si el expediente no tiene lotes. Gold agrupa por `atom_id` + `lote_id`: en un acuerdo marco hay una fila de resultado por adjudicatario. Solo en la silver del pipeline |
 | `resultado`, `resultado_desc` | texto | Resultado (3 desierto, 8 adjudicado, 9 formalizado...) |
 | `ofertas` | entero | Ofertas recibidas (`ReceivedTenderQuantity`) |
 | `adjudicado_sin_ofertas` | booleano | Adjudicado con 0 ofertas: inconsistente, se marca |

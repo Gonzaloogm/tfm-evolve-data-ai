@@ -7,8 +7,8 @@ versiones y no solo la última: para entrenar un modelo hay que poder usar lo qu
 sabía mientras la licitación estaba abierta, sin información posterior.
 
 Este módulo solo EXTRAE: devuelve los valores tal y como vienen en el XML (texto), sin
-convertir tipos ni corregir nada. La limpieza se hace después, en el notebook
-`notebooks/01_python.ipynb`, donde cada transformación está justificada.
+convertir tipos ni corregir nada. La limpieza se hace después: se justificó en el notebook
+`notebooks/01_python.ipynb` y está en `src/radar/limpieza.py` para el pipeline de varios meses.
 
 Privacidad: no se extraen los adjudicatarios (`WinningParty`), que pueden ser personas
 físicas. Los órganos de contratación son organismos públicos.

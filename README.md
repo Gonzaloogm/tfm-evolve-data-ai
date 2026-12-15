@@ -40,7 +40,27 @@ Registro de decisiones del proyecto: [docs/decisiones.md](docs/decisiones.md). B
    pip install -r requirements.txt
    ```
 2. Descargar los ficheros mensuales de PLACSP en `data/raw/placsp/` con `python src/radar/descargar.py 202609 202610`, o a mano, como se explica en [data/README.md](data/README.md).
-3. Ejecutar [notebooks/01_python.ipynb](notebooks/01_python.ipynb) de principio a fin. Genera la capa silver en `data/silver/`.
+3. Ejecutar [notebooks/01_python.ipynb](notebooks/01_python.ipynb) de principio a fin. Genera la capa silver de la Actividad 1 (septiembre y octubre de 2026) en `data/silver/`.
+4. Para la Actividad 2 (13 meses), descargar de octubre de 2025 a octubre de 2026 y generar la silver con el pipeline:
+   ```bash
+   python src/radar/descargar.py 202510 202511 202512 202601 202602 202603 202604 202605 202606 202607 202608 202609 202610
+   python src/radar/pipeline.py 202510 202610
+   ```
+
+## Flujo de datos
+
+```mermaid
+flowchart LR
+    A["PLACSP<br/>ZIP mensuales<br/>sindicación 643"] -->|descargar.py<br/>SHA-256| B[("raw<br/>data/raw/placsp/")]
+    B -->|placsp.py<br/>solo CPV 72 y 48| C[("extraído<br/>texto por mes")]
+    C -->|limpieza.py<br/>L1-L8| D{"validar"}
+    D -->|todo OK| E[("silver<br/>versiones y resultados<br/>parquet")]
+    E -.->|Actividad 2<br/>carga y vistas| F[("gold<br/>MySQL")]
+    C -.->|Actividad 1<br/>EDA y limpieza| N["notebooks/<br/>01_python.ipynb"]
+    N -.-> E
+```
+
+`src/radar/pipeline.py` encadena extracción, limpieza, validación y guardado con un solo comando. El notebook de la Actividad 1 hace lo mismo con dos meses y explica cada paso. La capa gold en MySQL se construye en la Actividad 2.
 
 ## Estructura del repositorio
 
@@ -49,7 +69,7 @@ Registro de decisiones del proyecto: [docs/decisiones.md](docs/decisiones.md). B
 | `docs/entregas/` | Fichas de cada actividad |
 | `docs/notas_fuentes/` | Notas de las comprobaciones de fuentes |
 | `notebooks/` | Notebooks ejecutables (EDA y limpieza) |
-| `src/radar/` | Código reutilizable: descarga y lectura de PLACSP y etiquetas de códigos |
+| `src/radar/` | Código reutilizable: descarga, lectura y limpieza de PLACSP, etiquetas de códigos y pipeline de la silver |
 | `data/` | Datos locales (no versionados) y muestras pequeñas en `data/muestras/` |
 | `radar-oportunidades/` | Análisis exploratorio previo de los ficheros mensuales (11/11/2026) |
 
