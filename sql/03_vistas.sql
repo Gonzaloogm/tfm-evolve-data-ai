@@ -41,7 +41,7 @@ SELECT c.atom_id,
        c.lote_id,
        -- Rasgos (lo que se sabía mientras la licitación estaba en plazo)
        li.organo_id,
-       o.tipo_organo,
+       o.tipo_organo,      -- dato estable del órgano (versión más reciente), no adelanta el resultado
        li.procedimiento,
        cp.es_negociado,
        li.tipo_contrato,

@@ -1,6 +1,6 @@
 # Modelo de datos de la capa gold
 
-Estado: **borrador** (15/12/2026) · Issue #23 · Motor: PostgreSQL 15 en Docker
+Estado: **final** (16/12/2026; borrador del 15/12) · Issue #23 · Motor: PostgreSQL 15 en Docker
 
 La capa gold responde a la pregunta del producto: **¿qué licitaciones TI abiertas tienen más riesgo de quedarse con poca o ninguna competencia?** Para eso necesita, por cada lote, lo que se sabía mientras la licitación estaba en plazo y lo que pasó al final. Las tablas guardan hechos con su granularidad. Lo calculado (la variable objetivo y las tasas históricas) va en vistas, como se explicó en la clase del 01/12.
 
@@ -12,7 +12,7 @@ Todas las cifras de este documento salen de la silver de 13 meses (ZIP de 2025-1
 flowchart LR
     S["silver<br/>parquet"] -->|"carga en Python<br/>(#24)"| ST[("esquema silver<br/>versiones · resultados")]
     ST -->|"02_generar_gold.sql<br/>(#25)"| G[("esquema gold<br/>organo · licitacion · lote<br/>cpv · licitacion_cpv · catálogos")]
-    G -->|"03_vistas.sql<br/>(#25)"| V["v_lotes_modelo<br/>v_tasa_organo_mes<br/>v_radar_abiertos"]
+    G -->|"03_vistas.sql<br/>(#25)"| V["v_lotes_cerrados · v_lotes_modelo<br/>v_tasa_organo_mes<br/>v_radar_abiertos"]
     G --> C["04_validar_gold.sql<br/>(#26)"]
     V --> U["05_consultas_uso.sql<br/>(#27)"]
 ```
@@ -40,8 +40,8 @@ erDiagram
     organo {
         varchar organo_id PK "ID_PLATAFORMA"
         varchar nombre
-        char dir3
-        char nif
+        varchar dir3
+        varchar nif
         varchar tipo_organo
         varchar origen_clave
     }
@@ -114,8 +114,8 @@ Clave: `organo_id` = ID_PLATAFORMA, que identifica el perfil del contratante (ve
 ### `licitacion` · una fila por expediente (`atom_id`)
 
 Las columnas de rasgos salen de **una sola versión** del expediente, la «versión de rasgos»:
-- la **primera versión en plazo** (`es_primera_en_plazo`), si el expediente la tiene dentro de la ventana (7.464 expedientes);
-- si no la tiene, la **primera versión** de la ventana (11.733 expedientes). Casi todos se publicaron antes de octubre de 2025 y aparecen ya adjudicados o resueltos. Sirven para las tasas históricas, pero **no para entrenar**, porque sus rasgos pueden traer información posterior al plazo. `origen_rasgos` los distingue.
+- la **primera versión en plazo** (`es_primera_en_plazo`), si el expediente la tiene dentro de la ventana (7.464 expedientes en la silver, 7.457 en gold);
+- si no la tiene, la **primera versión** de la ventana (11.733 en la silver, 11.722 en gold). Casi todos se publicaron antes de octubre de 2025 y aparecen ya adjudicados o resueltos. Sirven para las tasas históricas, pero **no para entrenar**, porque sus rasgos pueden traer información posterior al plazo. `origen_rasgos` los distingue.
 
 | Columna | Tipo PostgreSQL | Nulo | Origen y regla |
 |---|---|---|---|
@@ -124,11 +124,11 @@ Las columnas de rasgos salen de **una sola versión** del expediente, la «versi
 | `titulo` | `TEXT` | Sí | Hasta 1.427 caracteres |
 | `enlace` | `VARCHAR(255)` | Sí | Enlace público |
 | `organo_id` | `VARCHAR(20)` FK → `organo` | No | Órgano de la versión de rasgos (10 expedientes cambian de órgano entre versiones) |
-| `procedimiento` | `VARCHAR(3)` FK → `cat_procedimiento` | Sí | |
-| `tipo_contrato` | `VARCHAR(3)` FK → `cat_tipo_contrato` | Sí | |
+| `procedimiento` | `VARCHAR(4)` FK → `cat_procedimiento` | Sí | |
+| `tipo_contrato` | `VARCHAR(4)` FK → `cat_tipo_contrato` | Sí | |
 | `subtipo_contrato` | `VARCHAR(4)` | Sí | |
 | `cpv_principal` | `CHAR(8)` FK → `cpv` | Sí | |
-| `importe_sin_iva`, `importe_con_iva`, `valor_estimado` | `NUMERIC(18,4)` | Sí | Máximo observado: 2.646 M€. Unas 40 versiones traen más de dos decimales y se conservan, sin redondear |
+| `importe_sin_iva`, `importe_con_iva`, `valor_estimado` | `NUMERIC(18,4)` | Sí | Máximo observado: 2.646 M€. Hoy ningún importe trae más de dos decimales; los cuatro de margen evitan redondear sin avisar si un mes nuevo los trae |
 | `importe_atipico` | `BOOLEAN` | No | Por encima del p99,9 (L3) |
 | `nuts` | `VARCHAR(5)` | Sí | |
 | `lugar` | `VARCHAR(60)` | Sí | |
@@ -151,14 +151,14 @@ Las columnas de rasgos salen de **una sola versión** del expediente, la «versi
 |---|---|---|---|
 | `atom_id` | `VARCHAR(100)` PK, FK → `licitacion` | No | |
 | `lote_id` | `VARCHAR(10)` PK | No | Número de lote, o `0` si el expediente no tiene lotes (L8) |
-| `resultado` | `VARCHAR(3)` FK → `cat_resultado` | No | Resultado final (ver regla abajo) |
+| `resultado` | `VARCHAR(4)` FK → `cat_resultado` | No | Resultado final (ver regla abajo) |
 | `ofertas` | `SMALLINT`, `CHECK (>= 0)` | Sí | Ofertas recibidas (máx. 205) |
 | `fecha_adjudicacion` | `DATE` | Sí | |
 | `importe_adjudicacion_sin_iva` | `NUMERIC(18,4)` | Sí | |
 | `n_resultados` | `SMALLINT`, `CHECK (> 0)` | No | Filas de resultado agrupadas: más de 1 en acuerdos marco con varios adjudicatarios |
 | `fecha_resultado` | `TIMESTAMPTZ` | No | `updated` de la versión de la que sale el resultado |
 
-**Regla del resultado final.** Para cada lote se toma la **versión más reciente que trae resultado de ese lote**. Si esa versión trae varias filas del mismo lote (acuerdos marco con varios adjudicatarios), se queda la de menor `orden_resultado` y `n_resultados` guarda cuántas había. Dentro de un mismo lote y versión las ofertas y la fecha de adjudicación nunca cambian. El resultado solo cambia en 184 lotes, y en 183 de ellos es 8/9 (adjudicado o formalizado), que para la variable objetivo significan lo mismo.
+**Regla del resultado final.** Para cada lote se toma la **versión más reciente que trae resultado de ese lote**. Si esa versión trae varias filas del mismo lote (acuerdos marco con varios adjudicatarios), se queda la de menor `orden_resultado` y `n_resultados` guarda cuántas había. Dentro de un mismo lote y versión las ofertas y la fecha de adjudicación nunca cambian. El resultado sí puede variar entre filas: pasa en 67 lotes de gold, y en 66 es 8/9 (adjudicado o formalizado), que para la variable objetivo significan lo mismo. El otro trae 8 con 1 oferta y 4 (desistimiento) en una fila secundaria; se queda el 8.
 
 ### `cpv` y `licitacion_cpv` · relación N:M
 
@@ -201,7 +201,7 @@ La variable objetivo se define una sola vez, en `v_lotes_cerrados`, y las otras 
 | Vista | Granularidad | Qué devuelve |
 |---|---|---|
 | `v_lotes_cerrados` | Lote cerrado (desierto o adjudicado) de cualquier licitación | `baja_concurrencia` (desierto o 0-1 ofertas), órgano, procedimiento y fecha de adjudicación. Base de las demás vistas. 19.337 lotes |
-| `v_lotes_modelo` | Lote cerrado (desierto o adjudicado) de una licitación con `origen_rasgos = 'en_plazo'` | Rasgos de la versión en plazo + `baja_concurrencia` (desierto o 0-1 ofertas) + `es_negociado`. **El resultado final solo aporta el objetivo**, nunca rasgos. 6.522 lotes, 6.201 de procedimientos abiertos (1 y 9), con un 42,8 % de baja concurrencia en abiertos |
+| `v_lotes_modelo` | Lote cerrado (desierto o adjudicado) de una licitación con `origen_rasgos = 'en_plazo'` | Rasgos de la versión en plazo + `baja_concurrencia` (desierto o 0-1 ofertas) + `es_negociado`. **El resultado final solo aporta el objetivo**, nunca rasgos. `tipo_organo` sale de `organo` (versión más reciente); es un dato estable del órgano y solo cambia en 26 órganos, así que no adelanta el resultado. 6.522 lotes, 6.201 de procedimientos abiertos (1 y 9), con un 42,8 % de baja concurrencia en abiertos |
 | `v_tasa_organo_mes` | Órgano y mes de adjudicación | Lotes cerrados y lotes con baja concurrencia. Para usarla sin fuga, la tasa de un lote se calcula solo con los meses **anteriores** a su `fecha_rasgos` |
 | `v_radar_abiertos` | Licitación cuyo último estado es `PUB` y cuyo `ultimo_fin_presentacion` es posterior a la fecha de corte (última actualización de la ventana, pasada a hora de Madrid) | Rasgos + tasa histórica de su órgano y de su procedimiento (vacía si el órgano no tiene lotes cerrados: 37 casos). Es la vista que usaría el producto (410 licitaciones a 31/10/2026) |
 
