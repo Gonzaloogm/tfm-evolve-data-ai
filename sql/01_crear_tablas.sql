@@ -161,6 +161,8 @@ CREATE TABLE gold.licitacion (
     origen_rasgos        VARCHAR(15)   NOT NULL CHECK (origen_rasgos IN ('en_plazo', 'primera_version')),
     -- Estado actual: no es un rasgo, solo sirve para saber si la licitación sigue abierta
     ultimo_estado        VARCHAR(4)    NOT NULL REFERENCES gold.cat_estado (codigo),
+    -- Plazo vigente: el órgano puede ampliarlo después de publicar, así que se toma de la última versión
+    ultimo_fin_presentacion TIMESTAMP,
     ultima_actualizacion TIMESTAMPTZ   NOT NULL,
     n_versiones          SMALLINT      NOT NULL CHECK (n_versiones > 0),
     tiene_borrado        BOOLEAN       NOT NULL

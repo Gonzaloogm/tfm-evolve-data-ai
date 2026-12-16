@@ -140,6 +140,7 @@ Las columnas de rasgos salen de **una sola versión** del expediente, la «versi
 | `fecha_rasgos` | `TIMESTAMPTZ` | No | `updated` de la versión de rasgos (UTC) |
 | `origen_rasgos` | `VARCHAR(15)` | No | `en_plazo` o `primera_version` |
 | `ultimo_estado` | `VARCHAR(4)` FK → `cat_estado` | No | Estado de la última versión de la ventana. **No es un rasgo:** sirve para saber si sigue abierta |
+| `ultimo_fin_presentacion` | `TIMESTAMP` | Sí | Fin de plazo de la última versión. El órgano puede ampliar el plazo después de publicar, así que es el que decide si sigue abierta (con el plazo de la versión de rasgos saldrían 388 abiertas en vez de 410). Tampoco es un rasgo |
 | `ultima_actualizacion` | `TIMESTAMPTZ` | No | `updated` de la última versión. Tampoco es un rasgo |
 | `n_versiones` | `SMALLINT`, `CHECK (> 0)` | No | Versiones del expediente en la ventana |
 | `tiene_borrado` | `BOOLEAN` | No | Tiene aviso de borrado en el feed |
@@ -195,11 +196,30 @@ La tabla `cpv` solo guarda el código y la división. Las descripciones oficiale
 
 ## Vistas (#25)
 
+La variable objetivo se define una sola vez, en `v_lotes_cerrados`, y las otras vistas la reutilizan. Así, si cambia la definición de baja concurrencia, se cambia en un único sitio.
+
 | Vista | Granularidad | Qué devuelve |
 |---|---|---|
+| `v_lotes_cerrados` | Lote cerrado (desierto o adjudicado) de cualquier licitación | `baja_concurrencia` (desierto o 0-1 ofertas), órgano, procedimiento y fecha de adjudicación. Base de las demás vistas. 19.337 lotes |
 | `v_lotes_modelo` | Lote cerrado (desierto o adjudicado) de una licitación con `origen_rasgos = 'en_plazo'` | Rasgos de la versión en plazo + `baja_concurrencia` (desierto o 0-1 ofertas) + `es_negociado`. **El resultado final solo aporta el objetivo**, nunca rasgos. 6.522 lotes, 6.201 de procedimientos abiertos (1 y 9), con un 42,8 % de baja concurrencia en abiertos |
 | `v_tasa_organo_mes` | Órgano y mes de adjudicación | Lotes cerrados y lotes con baja concurrencia. Para usarla sin fuga, la tasa de un lote se calcula solo con los meses **anteriores** a su `fecha_rasgos` |
-| `v_radar_abiertos` | Licitación cuyo último estado es `PUB` y cuyo plazo no ha terminado en la fecha de corte | Rasgos + tasa histórica de su órgano y de su procedimiento. Es la vista que usaría el producto (410 licitaciones a 31/10/2026) |
+| `v_radar_abiertos` | Licitación cuyo último estado es `PUB` y cuyo `ultimo_fin_presentacion` es posterior a la fecha de corte (última actualización de la ventana, pasada a hora de Madrid) | Rasgos + tasa histórica de su órgano y de su procedimiento (vacía si el órgano no tiene lotes cerrados: 37 casos). Es la vista que usaría el producto (410 licitaciones a 31/10/2026) |
+
+### Recuento de filas en los JOIN (16/12)
+
+Comprobado sobre la base cargada con la silver de 13 meses:
+
+| JOIN | Antes | Después | Lectura |
+|---|---|---|---|
+| `lote` ⋈ `licitacion` | 19.660 lotes | 19.660 | No se pierde ni se multiplica ninguno (FK obligatoria) |
+| `lote` ⋈ `cat_resultado`, solo desierto o adjudicado | 19.660 | 19.337 (`v_lotes_cerrados`) | Salen los 323 lotes con resultado `otro` (desistimiento, renuncia…), que es lo buscado |
+| `v_lotes_cerrados` ⋈ `licitacion` con `origen_rasgos = 'en_plazo'` | 19.337 | 6.522 (`v_lotes_modelo`) | Solo quedan lotes con rasgos sin fuga; `cat_procedimiento` va con `LEFT JOIN` para no perder lotes sin procedimiento |
+| `lote` ⋈ `licitacion_cpv` | 19.660 | 47.796 | Multiplica cada lote por sus CPV: por eso ninguna vista hace este JOIN |
+| `licitacion` ⟕ `lote`, en plazo y sin lote | 7.457 en plazo | 1.731 sin lote | Pendientes: no entran al modelo |
+| `v_tasa_organo_mes` (suma de `lotes_cerrados`) | 19.337 | 19.337 | La agregación no pierde lotes |
+| `licitacion` ⟕ tasas en `v_radar_abiertos` | 410 | 410 | `LEFT JOIN`: los 37 órganos sin historial quedan con tasa vacía |
+
+Los scripts 02 y 03 se pueden repetir: al ejecutarlos dos veces los recuentos no cambian.
 
 ## Controles previstos (#26)
 
