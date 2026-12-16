@@ -7,3 +7,4 @@ matplotlib==3.11.2
 jupyter==1.1.1       # ejecutar notebooks/01_python.ipynb
 ipykernel==7.4.0
 nbconvert==7.17.2    # ejecución sin abrir Jupyter: jupyter nbconvert --execute
+psycopg[binary]==3.3.10  # conexión con PostgreSQL (src/radar/base_datos.py)

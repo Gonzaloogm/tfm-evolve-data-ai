@@ -78,3 +78,4 @@ Plazos fijados por cada responsable en el chat del equipo el 30/11. El 04/12 se 
 | 15/12/2026 | Borrador del modelo de datos de gold y diagrama (`docs/modelo_datos.md`) | Gonzalo | #23 |
 | 15/12/2026 | Prueba de ejecución desde un clon limpio: notebook de la Actividad 1 reejecutado desde los ZIP con el parser actual (mismas cifras; 3 columnas de órgano más en la extracción y en la muestra) y tabla de los 13 ZIP con su SHA-256 | Gonzalo | #20, #21 |
 | 15/12/2026 | Cambio del motor de gold a PostgreSQL en Docker, con esquemas `silver` y `gold` | Gonzalo | #23, #24 |
+| 16/12/2026 | PostgreSQL en Docker (`docker-compose.yml`, `.env.example`), `sql/01_crear_tablas.sql` con los esquemas `silver` y `gold`, y carga desde silver (`src/radar/base_datos.py`). Comprobado: carga repetible y las 59 columnas cuadran con el parquet | Gonzalo | #24 |

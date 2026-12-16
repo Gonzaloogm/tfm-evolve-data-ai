@@ -106,8 +106,8 @@ Clave: `organo_id` = ID_PLATAFORMA, que identifica el perfil del contratante (ve
 |---|---|---|---|
 | `organo_id` | `VARCHAR(20)` PK | No | `organo_clave` de la silver |
 | `nombre` | `VARCHAR(300)` | No | Nombre de la versión más reciente: 25 órganos cambian de nombre en 13 meses |
-| `dir3` | `CHAR(9)` | Sí | `organo_dir3` de la versión más reciente |
-| `nif` | `CHAR(9)` | Sí | `organo_nif` de la versión más reciente. Varios órganos pueden compartir NIF, así que no es único |
+| `dir3` | `VARCHAR(9)` | Sí | `organo_dir3` de la versión más reciente |
+| `nif` | `VARCHAR(9)` | Sí | `organo_nif` de la versión más reciente. Varios órganos pueden compartir NIF, así que no es único |
 | `tipo_organo` | `VARCHAR(2)` | Sí | Código de tipo de administración de la versión más reciente (26 órganos cambian) |
 | `origen_clave` | `VARCHAR(15)` | No | `ID_PLATAFORMA` o `nombre` (L7) |
 
@@ -128,7 +128,7 @@ Las columnas de rasgos salen de **una sola versión** del expediente, la «versi
 | `tipo_contrato` | `VARCHAR(3)` FK → `cat_tipo_contrato` | Sí | |
 | `subtipo_contrato` | `VARCHAR(4)` | Sí | |
 | `cpv_principal` | `CHAR(8)` FK → `cpv` | Sí | |
-| `importe_sin_iva`, `importe_con_iva`, `valor_estimado` | `NUMERIC(15,2)` | Sí | Máximo observado: 2.646 M€ |
+| `importe_sin_iva`, `importe_con_iva`, `valor_estimado` | `NUMERIC(18,4)` | Sí | Máximo observado: 2.646 M€. Unas 40 versiones traen más de dos decimales y se conservan, sin redondear |
 | `importe_atipico` | `BOOLEAN` | No | Por encima del p99,9 (L3) |
 | `nuts` | `VARCHAR(5)` | Sí | |
 | `lugar` | `VARCHAR(60)` | Sí | |
@@ -153,7 +153,7 @@ Las columnas de rasgos salen de **una sola versión** del expediente, la «versi
 | `resultado` | `VARCHAR(3)` FK → `cat_resultado` | No | Resultado final (ver regla abajo) |
 | `ofertas` | `SMALLINT`, `CHECK (>= 0)` | Sí | Ofertas recibidas (máx. 205) |
 | `fecha_adjudicacion` | `DATE` | Sí | |
-| `importe_adjudicacion_sin_iva` | `NUMERIC(15,2)` | Sí | |
+| `importe_adjudicacion_sin_iva` | `NUMERIC(18,4)` | Sí | |
 | `n_resultados` | `SMALLINT`, `CHECK (> 0)` | No | Filas de resultado agrupadas: más de 1 en acuerdos marco con varios adjudicatarios |
 | `fecha_resultado` | `TIMESTAMPTZ` | No | `updated` de la versión de la que sale el resultado |
 

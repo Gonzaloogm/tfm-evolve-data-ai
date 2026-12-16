@@ -46,6 +46,13 @@ Registro de decisiones del proyecto: [docs/decisiones.md](docs/decisiones.md). B
    python src/radar/descargar.py 202510 202511 202512 202601 202602 202603 202604 202605 202606 202607 202608 202609 202610
    python src/radar/pipeline.py 202510 202610
    ```
+5. Levantar PostgreSQL con Docker (Docker Desktop abierto) y crear y cargar la base. Copia `.env.example` como `.env` y cambia la contraseña antes de arrancar:
+   ```bash
+   cp .env.example .env
+   docker compose up -d
+   python src/radar/base_datos.py
+   ```
+   `base_datos.py` crea los esquemas `silver` y `gold` (`sql/01_crear_tablas.sql`), carga los catálogos y la silver y ejecuta los scripts de gold que haya en `sql/`. Se puede repetir: rehace la base desde cero sin duplicar filas. Para conectarte con TablePlus o pgAdmin: host `localhost`, puerto `5433` y los datos de tu `.env`.
 
 ## Flujo de datos
 
@@ -69,7 +76,8 @@ flowchart LR
 | `docs/entregas/` | Fichas de cada actividad |
 | `docs/notas_fuentes/` | Notas de las comprobaciones de fuentes |
 | `notebooks/` | Notebooks ejecutables (EDA y limpieza) |
-| `src/radar/` | Código reutilizable: descarga, lectura y limpieza de PLACSP, etiquetas de códigos y pipeline de la silver |
+| `src/radar/` | Código reutilizable: descarga, lectura y limpieza de PLACSP, etiquetas de códigos, pipeline de la silver y carga en PostgreSQL |
+| `sql/` | Scripts de la base de datos, numerados en orden de ejecución |
 | `data/` | Datos locales (no versionados) y muestras pequeñas en `data/muestras/` |
 | `radar-oportunidades/` | Análisis exploratorio previo de los ficheros mensuales (11/11/2026) |
 
