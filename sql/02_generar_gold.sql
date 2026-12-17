@@ -53,7 +53,8 @@ JOIN (
     GROUP BY organo_clave
 ) o ON o.organo_clave = v.organo_clave
 WHERE v.organo_clave IN (SELECT organo_clave FROM tmp_rasgos)
-ORDER BY v.organo_clave, v.updated DESC;
+-- atom_id desempata si dos versiones tienen la misma fecha, para que el resultado no dependa del motor
+ORDER BY v.organo_clave, v.updated DESC, v.atom_id;
 
 -- ---------------------------------------------------------------------------
 -- cpv: todos los códigos de las licitaciones de gold (lista cpvs y CPV principal)
