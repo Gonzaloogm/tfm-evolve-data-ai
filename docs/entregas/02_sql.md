@@ -103,6 +103,7 @@ El [contrato de datos](../contrato_datos.md) fija, para cada tabla y vista, gran
 ## 9. Limitaciones
 
 - **Censura temporal.** Solo se pueden etiquetar los lotes ya resueltos, y los de baja concurrencia se resuelven antes (mediana de 30 días tras el fin del plazo, frente a 47). En los procedimientos abiertos publicados desde junio de 2026 la tasa sale del 48,8 %, frente al 41,3 % hasta mayo, porque aún faltan los que tardan más. 1.731 licitaciones con versión en plazo siguen sin resultado.
+- **Historia anterior a la ventana:** el feed vuelve a publicar expedientes antiguos cuando cambian, y el 29,7 % de los lotes cerrados se adjudicó antes de octubre de 2025 (desde 2016). Suma historial a las tasas de cada órgano, pero solo incluye los expedientes que se actualizaron, así que no sirve para medir la evolución por años.
 - **Cobertura geográfica parcial:** las plataformas autonómicas no están en esta sindicación (Cataluña reúne el 1,8 % de las licitaciones de gold).
 - **Restringidos:** casi no tienen versión en plazo en el feed (7 lotes en el conjunto de entrenamiento), así que quedan fuera del modelo.
 - **Actualización mensual:** el radar no ve las licitaciones publicadas después de la última carga.

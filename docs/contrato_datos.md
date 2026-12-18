@@ -10,7 +10,8 @@ Este documento dice qué garantiza la capa gold a quien la usa: las siguientes a
 |---|---|
 | Fuente | PLACSP, sindicación 643 (licitaciones de perfiles del contratante, sin contratos menores), filtrada a CPV 72 o 48. Ficha completa en [`entregas/01_python.md`](entregas/01_python.md) |
 | Ventana | Ficheros mensuales de octubre de 2025 a octubre de 2026. Fecha de corte: última actualización de la ventana (31/10/2026 15:27 UTC) |
-| Actualización | Mensual. Al publicarse un ZIP nuevo: `descargar.py`, `pipeline.py` y `base_datos.py` (README, pasos 4 y 5). La base se rehace entera en unos minutos; no hay cargas incrementales |
+| Cobertura temporal | El feed vuelve a publicar un expediente antiguo cada vez que cambia, así que la ventana trae también historia anterior: las adjudicaciones de `v_lotes_cerrados` van de 2016 a octubre de 2026, y el 29,7 % es anterior a octubre de 2025. Esa historia antigua solo incluye expedientes que se actualizaron dentro de la ventana; sirve para las tasas históricas, no para medir la evolución anual |
+| Actualización | **Diseñado:** mensual, con cada ZIP nuevo de PLACSP. **Implementado:** a mano, con tres comandos (`descargar.py`, `pipeline.py` y `base_datos.py`; README, pasos 4 y 5). La base se rehace entera en unos minutos; no hay cargas incrementales ni programación automática |
 | Reproducibilidad | Mismos ZIP (SHA-256 en [`data/README.md`](../data/README.md)) dan las mismas filas. Repetir la carga no duplica nada |
 | Importes | Euros, `NUMERIC(18,4)`. `importe_sin_iva` es el presupuesto base sin IVA. Importes ≤ 0 llegan como nulos (L3) |
 | Fechas | `TIMESTAMPTZ` en UTC, salvo `fin_presentacion` y `ultimo_fin_presentacion`, que son `TIMESTAMP` en hora local de España, tal como vienen en el XML. `fecha_adjudicacion` es `DATE` |
@@ -64,7 +65,7 @@ Este documento dice qué garantiza la capa gold a quien la usa: las siguientes a
 | `duracion` + `duracion_unidad` | `NUMERIC(8,2)` + texto | Meses (`MON`), años (`ANN`) o días (`DAY`) | 5,4 % |
 | `urgencia`, `sistema_contratacion` | `VARCHAR(2)` | Códigos de PLACSP | 0 % / 0,1 % |
 | `n_lotes` | `SMALLINT` | Lotes anunciados; 0 si no hay lotes | 0 % |
-| `fin_presentacion` | `TIMESTAMP` | Fin de plazo en la versión de rasgos, hora local | 19,7 % (casi todo en `primera_version`) |
+| `fin_presentacion` | `TIMESTAMP` | Fin de plazo en la versión de rasgos, hora local. De los 30 plazos posteriores a 2030, 29 son sistemas dinámicos de adquisición (`sistema_contratacion` 2), abiertos durante años; el otro es un sistema de homologación de proveedores con plazo hasta 2080, publicado sin código de sistema | 19,7 % (casi todo en `primera_version`) |
 | `fecha_rasgos` | `TIMESTAMPTZ` | Momento de la versión de rasgos | 0 % |
 | `origen_rasgos` | Texto | `en_plazo` o `primera_version` | 0 % |
 | `ultimo_estado` | `VARCHAR(4)` | Código 2.04 de la última versión | 0 % |
