@@ -20,6 +20,7 @@ Repositorio común del equipo para el proyecto transversal del máster. Se irá 
 |---|---|
 | 0. Equipo, ideas y repositorio | [docs/entregas/00_ideas.md](docs/entregas/00_ideas.md) |
 | 1. Python: fuentes de datos, EDA y limpieza | [docs/entregas/01_python.md](docs/entregas/01_python.md) · notebook [notebooks/01_python.ipynb](notebooks/01_python.ipynb) |
+| 2. SQL: modelo relacional y capa gold (en curso) | [docs/entregas/02_sql.md](docs/entregas/02_sql.md) · modelo [docs/modelo_datos.md](docs/modelo_datos.md) · contrato [docs/contrato_datos.md](docs/contrato_datos.md) · scripts [sql/](sql/) |
 
 Registro de decisiones del proyecto: [docs/decisiones.md](docs/decisiones.md). Bitácora de trabajo (qué se hizo, quién y dónde): [docs/bitacora.md](docs/bitacora.md).
 

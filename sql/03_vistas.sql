@@ -5,7 +5,8 @@
 --
 -- Baja concurrencia = lote desierto o adjudicado con 0 o 1 ofertas.
 -- Solo cuentan los lotes cerrados (desierto o adjudicado): desistimientos y renuncias no
--- llegaron a competir y quedan fuera.
+-- llegaron a competir y quedan fuera. También los adjudicados sin número de ofertas,
+-- porque no se sabe si tuvieron baja concurrencia.
 
 DROP VIEW IF EXISTS gold.v_radar_abiertos;
 DROP VIEW IF EXISTS gold.v_tasa_organo_mes;
@@ -30,7 +31,9 @@ SELECT l.atom_id,
 FROM gold.lote l
 JOIN gold.licitacion li   ON li.atom_id = l.atom_id      -- FK obligatoria: no pierde lotes
 JOIN gold.cat_resultado cr ON cr.codigo = l.resultado    -- FK obligatoria: no pierde lotes
-WHERE cr.categoria IN ('desierto', 'adjudicado');
+WHERE cr.categoria IN ('desierto', 'adjudicado')
+  -- Un adjudicado sin número de ofertas no se puede etiquetar: queda fuera (1 lote)
+  AND (cr.categoria = 'desierto' OR l.ofertas IS NOT NULL);
 
 -- ---------------------------------------------------------------------------
 -- v_lotes_modelo: conjunto de entrenamiento

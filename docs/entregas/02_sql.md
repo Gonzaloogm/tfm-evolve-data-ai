@@ -1,0 +1,122 @@
+# Actividad 2 · SQL: modelo relacional y capa gold
+
+**Proyecto:** Radar de Oportunidades · **Equipo:** Gonzalo Gardón Martín, Vanessa Carnero Olivares, Ricardo Jiménez Fosado · **Fecha:** 21/12/2026
+
+**Evidencias:** proyecto [`docs/proyecto.md`](../proyecto.md) · modelo [`docs/modelo_datos.md`](../modelo_datos.md) · contrato [`docs/contrato_datos.md`](../contrato_datos.md) · scripts [`sql/`](../../sql/) · carga [`src/radar/base_datos.py`](../../src/radar/base_datos.py) · pipeline [`src/radar/pipeline.py`](../../src/radar/pipeline.py) · entorno [`docker-compose.yml`](../../docker-compose.yml) · decisiones [`docs/decisiones.md`](../decisiones.md)
+
+## 1. Objetivo
+
+Construir la capa gold del Radar de Oportunidades en una base de datos relacional: un modelo que una, para cada lote de una licitación TI, **lo que se sabía mientras estaba en plazo** con **lo que pasó al final**. Es lo que pidió el feedback de la Actividad 1: más histórico y empezar por esa unión, para comprobar si el radar habría ayudado en el momento de decidir, empezando por los procedimientos abiertos.
+
+## 2. Entrada
+
+| Capa | Contenido | Cómo se genera |
+|---|---|---|
+| Raw | 13 ZIP mensuales de PLACSP (sindicación 643), de octubre de 2025 a octubre de 2026, 2,4 GB. SHA-256 en [`data/README.md`](../../data/README.md) | `src/radar/descargar.py` |
+| Silver | 61.352 versiones de 19.197 expedientes TI (CPV 72 o 48) y 43.224 resultados de 19.673 lotes | `src/radar/pipeline.py`: extracción, limpieza L1-L8 y 11 validaciones |
+
+La limpieza es la de la Actividad 1, pasada del notebook a `src/radar/limpieza.py` sin cambiar las reglas: con los mismos dos ZIP, el pipeline da exactamente la silver del notebook. Se añaden dos pasos: **L7** (clave del órgano, `ID_PLATAFORMA`) y **L8** (identificador de lote, `0` si el expediente no tiene lotes).
+
+## 3. Diseño
+
+El modelo completo, con el diagrama entidad-relación, está en [`modelo_datos.md`](../modelo_datos.md). Decisiones principales:
+
+| Decisión | Por qué |
+|---|---|
+| **Granularidad: el lote**, no la fila de resultado | Un acuerdo marco con varios adjudicatarios tiene varias filas del mismo lote (hasta 59). Contar filas cambiaba las tasas (sección 7) |
+| **Rasgos de la primera versión en plazo** | Es lo que veía una empresa al decidir si presentarse. Las licitaciones sin versión en plazo dentro de la ventana toman la primera versión, quedan marcadas en `origen_rasgos` y no entran en el entrenamiento |
+| **Resultado final: la versión más reciente con resultado del lote** | Las ofertas y la fecha de adjudicación no cambian entre filas de un mismo lote y versión |
+| **Lo calculado va en vistas** | Las tablas guardan hechos. La variable objetivo se define una sola vez (`v_lotes_cerrados`) y el resto de vistas la reutilizan |
+| **Vistas normales, no materializadas** | El radar de abiertas tiene que reflejar la última carga; un dato viejo haría daño. Las tasas históricas podrían materializarse, pero la base se rehace entera con cada carga mensual y calcularlas tarda menos de un segundo |
+| **PostgreSQL 15 en Docker, un esquema por capa** (`silver` y `gold`) | Es el entorno del curso y la base se reconstruye igual en cualquier equipo. Las capas de la arquitectura medallón se ven también dentro de la base |
+
+```text
+silver.versiones ─┐                    ┌─ organo ──┐
+                  ├─ 02_generar_gold ──┤  licitacion ─── lote          03_vistas
+silver.resultados ┘                    └─ cpv · licitacion_cpv ─────►  v_lotes_cerrados · v_lotes_modelo
+                                          catálogos                    v_tasa_organo_mes · v_radar_abiertos
+```
+
+## 4. Construcción
+
+| Paso | Script | Qué hace |
+|---|---|---|
+| 1 | `docker compose up -d` | Levanta PostgreSQL 15.20 con un volumen propio. Usuario y contraseña en un `.env` que no se sube |
+| 2 | [`sql/01_crear_tablas.sql`](../../sql/01_crear_tablas.sql) | Crea los esquemas y las tablas con tipos, claves primarias y foráneas y restricciones `CHECK` |
+| 3 | [`src/radar/base_datos.py`](../../src/radar/base_datos.py) | Carga los catálogos desde `codigos.py` y la silver con `COPY`, y comprueba que las filas cuadran con el parquet |
+| 4 | [`sql/02_generar_gold.sql`](../../sql/02_generar_gold.sql) | Rellena `organo`, `cpv`, `licitacion`, `licitacion_cpv` y `lote` con SQL a partir del esquema `silver` |
+| 5 | [`sql/03_vistas.sql`](../../sql/03_vistas.sql) | Crea las cuatro vistas |
+
+`base_datos.py` ejecuta los pasos 2 a 5 en **una sola transacción**: si algo falla, no queda nada a medias. Repetirlo rehace la base sin duplicar filas. Todas las reglas de gold están escritas en SQL, numeradas y versionadas en git, que es la misma práctica que herramientas como dbt aplican en empresa.
+
+## 5. Controles
+
+- **En la carga:** el pipeline no escribe la silver si falla alguna de sus 11 validaciones, y `base_datos.py` deshace todo si las filas cargadas no cuadran con el parquet. Las restricciones de la base (claves primarias y foráneas, `NOT NULL`, `CHECK`) hacen fallar la carga ante un duplicado, un código fuera de catálogo o un importe ≤ 0.
+- **Recuento de filas en cada JOIN:** comprobado y documentado en [`modelo_datos.md`](../modelo_datos.md). Ningún JOIN de las vistas pierde ni multiplica lotes; el único que multiplica (lote con CPV, de 19.660 a 47.796 filas) no se usa en ninguna vista.
+- **Controles de calidad de gold:** unicidad, nulos, claves foráneas, reconciliación con silver y columnas constantes, con el resultado esperado y el obtenido, en `sql/04_validar_gold.sql` (#26).
+- **Reconstrucción desde cero:** el 18/12, desde un clon limpio del repositorio y los ZIP originales, la silver salió idéntica (todas las columnas y tipos) y gold dio exactamente los mismos recuentos. La prueba en otro equipo es la #28.
+
+## 6. Resultados
+
+| Objeto | Filas | Comentario |
+|---|---:|---|
+| `organo` | 2.616 | Órganos de las licitaciones de gold |
+| `licitacion` | 19.179 | 19.197 expedientes menos 18 sin órgano (todos de 2021) |
+| `lote` | 19.660 | 998 desiertos, 18.339 adjudicados y 323 con otro resultado (desistimiento, renuncia) |
+| `licitacion_cpv` / `cpv` | 42.631 / 2.185 | 2,2 CPV por licitación de media |
+| `v_lotes_cerrados` | 19.336 | Lotes con objetivo conocido |
+| `v_lotes_modelo` | **6.522** | Conjunto de entrenamiento sin fuga: **6.201** en procedimientos abiertos, frente a 97 expedientes en la Actividad 1 |
+| `v_radar_abiertos` | **410** | Licitaciones publicadas con el plazo abierto a 31/10/2026 (372 en procedimientos abiertos) |
+
+En los 6.201 lotes de procedimientos abiertos del conjunto de entrenamiento, el **42,8 %** tuvo baja concurrencia y el 6,8 % quedó desierto. Hay casos suficientes de las dos clases para entrenar.
+
+Ejemplos de consultas que responden a los usos del producto, incluida la de si el radar habría ayudado al decidir: `sql/05_consultas_uso.sql` (#27).
+
+## 7. Ajuste de las cifras de la Actividad 1
+
+En la Actividad 1 la concurrencia se calculó sobre **filas de resultado** de la última versión de cada expediente. En un acuerdo marco con varios adjudicatarios, cada adjudicatario es una fila del mismo lote, así que el lote contaba varias veces. Recalculado sobre los mismos dos meses, contando cada lote una vez:
+
+| Procedimiento | Actividad 1, por fila | Recalculado por lote | 13 meses, por lote |
+|---|---|---|---|
+| Abierto | 2.151 filas · 29,3 % | 1.565 lotes · **39,6 %** | 7.429 lotes · 41,9 % |
+| Abierto simplificado | 854 · 43,2 % | 854 · 43,2 % | 4.640 · 43,8 % |
+| Negociado sin publicidad | 562 · 95,7 % | 561 · 95,7 % | 2.844 · 96,0 % |
+| Restringido | 521 · 43,2 % | 521 · 43,2 % | 3.620 · 43,6 % |
+| **Total TI** | 4.275 · 43,6 % | 3.674 · **50,4 %** | 19.336 · 51,5 % |
+| **Sin negociados** | 3.682 · 35,4 % | 3.082 · **42,0 %** | 16.422 · 43,8 % |
+
+*Porcentaje de lotes con baja concurrencia (desierto o 0-1 ofertas). La tabla recoge los cuatro procedimientos principales; el resto solo cuenta en los totales.*
+
+**Lectura:**
+- El error estaba casi todo en el **procedimiento abierto**, donde se concentran los acuerdos marco con varios adjudicatarios: 2.151 filas eran 1.565 lotes. Los adjudicatarios extra de un acuerdo marco suelen venir de lotes con muchas ofertas, así que contar filas **rebajaba** la tasa: 29,3 % en vez de 39,6 %.
+- Con 13 meses, las tasas por lote se mantienen muy parecidas a las de los dos meses recalculados. La conclusión de la Actividad 1 sigue en pie (la baja concurrencia es frecuente y varía por procedimiento), pero con una tasa más alta en abierto.
+- Estas tasas describen los lotes **resueltos** en la ventana. La tasa del conjunto de entrenamiento (42,8 % en abiertos) se calcula sobre licitaciones con versión en plazo, que es la que usará el modelo.
+
+## 8. Condiciones para las siguientes actividades
+
+El [contrato de datos](../contrato_datos.md) fija, para cada tabla y vista, granularidad, clave, tipos, unidades, nulos medidos, origen y frecuencia de actualización. Lo esencial:
+
+- **Estadística:** trabajar por lote y separar siempre los negociados.
+- **ML:** entrenar solo con `v_lotes_modelo` y, en el MVP, con procedimientos abiertos. Del resultado solo sale el objetivo; las tasas históricas se calculan con meses anteriores a cada licitación, y la validación es temporal.
+- **Producto:** el radar sale de `v_radar_abiertos` y se actualiza con cada carga mensual.
+
+## 9. Limitaciones
+
+- **Censura temporal.** Solo se pueden etiquetar los lotes ya resueltos, y los de baja concurrencia se resuelven antes (mediana de 30 días tras el fin del plazo, frente a 47). En los procedimientos abiertos publicados desde junio de 2026 la tasa sale del 48,8 %, frente al 41,3 % hasta mayo, porque aún faltan los que tardan más. 1.731 licitaciones con versión en plazo siguen sin resultado.
+- **Cobertura geográfica parcial:** las plataformas autonómicas no están en esta sindicación (Cataluña reúne el 1,8 % de las licitaciones de gold).
+- **Restringidos:** casi no tienen versión en plazo en el feed (7 lotes en el conjunto de entrenamiento), así que quedan fuera del modelo.
+- **Actualización mensual:** el radar no ve las licitaciones publicadas después de la última carga.
+
+## 10. Cómo reproducir
+
+Pasos 1, 4 y 5 del [README](../../README.md):
+
+```bash
+python src/radar/descargar.py 202510 202511 202512 202601 202602 202603 202604 202605 202606 202607 202608 202609 202610
+python src/radar/pipeline.py 202510 202610
+cp .env.example .env              # y cambiar la contraseña antes del primer arranque
+docker compose up -d
+python src/radar/base_datos.py
+```
+
+Para consultar la base: TablePlus o pgAdmin en `localhost`, puerto `5433`, con los datos del `.env`.
