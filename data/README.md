@@ -88,7 +88,7 @@ Los dos escriben los mismos ficheros en `data/silver/`. `placsp_ti_resumen.json`
 | `data/raw/placsp/` | ZIP originales, sin modificar | No |
 | `data/raw/placsp/extraido/` | Tablas extraídas de los ZIP, como texto y sin limpiar (parquet). Las del notebook en la raíz y las del pipeline en una subcarpeta por mes. Se regeneran desde los ZIP | No |
 | `data/silver/` | Capa silver: datos limpios de licitaciones TI (parquet) y resumen JSON | No |
-| `data/muestras/` | Muestra de 200 expedientes de la silver en CSV, para revisar sin ejecutar | **Sí** |
+| `data/muestras/` | Muestras en CSV para revisar sin ejecutar: 200 expedientes de la silver (`placsp_ti_*`), 100 licitaciones del radar y 200 lotes del conjunto de entrenamiento (`gold_*`) | **Sí** |
 
 ## Capa silver
 

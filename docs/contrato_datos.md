@@ -124,7 +124,7 @@ Este documento dice qué garantiza la capa gold a quien la usa: las siguientes a
 - Se entrena **solo con `v_lotes_modelo`** y, en el MVP, con procedimientos abiertos (`procedimiento` 1 y 9).
 - **No son rasgos:** `resultado`, `ofertas`, `fecha_adjudicacion` y todo lo que empieza por `ultimo_` o `ultima_`, `n_versiones` y `tiene_borrado`.
 - `importe_atipico` usa un umbral calculado con toda la ventana; para el modelo se recalcula solo con los datos de entrenamiento.
-- La tasa histórica de un órgano para un lote se calcula con `v_tasa_organo_mes` usando solo los meses anteriores a su `fecha_rasgos`.
+- La tasa histórica de un órgano para un lote se calcula con `v_tasa_organo_mes` usando solo los meses anteriores a su `fecha_rasgos`. La vista agrupa por fecha de adjudicación, no de publicación: para un cálculo estricto hay que usar solo los resultados que ya habían salido en el feed, como hace la consulta 2b de [`05_consultas_uso.sql`](../sql/05_consultas_uso.sql).
 - La validación es temporal, ordenando por `fecha_rasgos`. En los últimos meses de la ventana solo constan los lotes resueltos rápido, y en esos la baja concurrencia está sobrerrepresentada: hay que tenerlo en cuenta al elegir el periodo de validación ([`proyecto.md`](proyecto.md), limitaciones).
 - Los procedimientos restringidos casi no tienen versión en plazo en el feed (7 lotes en `v_lotes_modelo`), así que el modelo no sirve para ellos.
 
@@ -132,6 +132,7 @@ Este documento dice qué garantiza la capa gold a quien la usa: las siguientes a
 
 - El radar se alimenta de `v_radar_abiertos` y se actualiza con cada carga mensual: entre cargas puede haber licitaciones nuevas que no aparecen. El feed diario queda fuera del MVP.
 - Una tasa vacía se muestra como «sin historial», no como 0 %.
+- `tasa_baja_organo` incluye todos los procedimientos, también los negociados, que la suben. Hay que decirlo al mostrarla hasta que se separe por procedimiento ([`02_sql.md`](entregas/02_sql.md), limitaciones).
 - Hay comunidades con cobertura parcial (plataformas autonómicas); el producto debe avisarlo.
 
 ## Controles

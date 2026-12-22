@@ -28,7 +28,7 @@ El modelo completo, con el diagrama entidad-relación, está en [`modelo_datos.m
 | **Resultado final: la versión más reciente con resultado del lote** | Las ofertas y la fecha de adjudicación no cambian entre filas de un mismo lote y versión |
 | **Lo calculado va en vistas** | Las tablas guardan hechos. La variable objetivo se define una sola vez (`v_lotes_cerrados`) y el resto de vistas la reutilizan |
 | **Vistas normales, no materializadas** | El radar de abiertas tiene que reflejar la última carga; un dato viejo haría daño. Las tasas históricas podrían materializarse, pero la base se rehace entera con cada carga mensual y calcularlas tarda menos de un segundo |
-| **PostgreSQL 15 en Docker, un esquema por capa** (`silver` y `gold`) | Es el entorno del curso y la base se reconstruye igual en cualquier equipo. Las capas de la arquitectura medallón se ven también dentro de la base |
+| **PostgreSQL 15 en Docker, un esquema por capa** (`silver` y `gold`) | Es el entorno del curso y la base se reconstruye igual en cualquier equipo. Las capas de la arquitectura medallón se ven también dentro de la base. Se valoró Databricks y se deja para más adelante ([decisiones](../decisiones.md), 22/12) |
 
 ```text
 silver.versiones ─┐                    ┌─ organo ──┐
@@ -108,7 +108,35 @@ silver.resultados ┘                    └─ cpv · licitacion_cpv ───�
 
 En los 6.201 lotes de procedimientos abiertos del conjunto de entrenamiento, el **42,8 %** tuvo baja concurrencia y el 6,8 % quedó desierto. Hay casos suficientes de las dos clases para entrenar.
 
-Ejemplos de consultas que responden a los usos del producto, incluida la de si el radar habría ayudado al decidir: `sql/05_consultas_uso.sql` (#27).
+### Consultas de uso
+
+[`sql/05_consultas_uso.sql`](../../sql/05_consultas_uso.sql) responde a los usos del producto. Cada consulta lleva escrito el resultado esperado y el obtenido:
+
+| Consulta | Esperado | Obtenido |
+|---|---|---|
+| 1. ¿Qué licitaciones abiertas merecen una mirada hoy? | Una lista corta, ordenada por la tasa del órgano | De las 372 abiertas en procedimientos abiertos, 268 tienen un órgano con al menos 5 lotes cerrados. Las 15 primeras, con tasas del 80 al 100 % |
+| 2. ¿Habría ayudado el radar al decidir? | Más baja concurrencia cuanto más alta es la tasa del órgano | Se cumple, pero la señal es débil (detalle abajo) |
+| 3. ¿Dónde se concentra la baja concurrencia? | Negociado sin publicidad muy por encima; abiertos y restringidos, del 40 al 50 % | Negociado sin publicidad, 95-96 %; abiertos y restringidos, 38-47 %, con los suministros por encima de los servicios |
+| 4. ¿Qué órganos compran mucho TI con poca competencia? | Órganos con muchos lotes y una tasa por encima de la media | 15 órganos con 30 lotes o más y tasas del 59 al 100 %, sobre todo puertos, universidades y mutuas |
+
+**¿Habría ayudado el radar?** Se toman los 1.775 lotes de procedimientos abiertos publicados de marzo a mayo de 2026. Para cada uno se calcula la tasa histórica de su órgano solo con los meses anteriores y se compara con lo que pasó después. La consulta 2b repite el cálculo de otras dos formas, para ver si el resultado depende de cómo se calcula la tasa:
+
+| Tasa histórica del órgano | Consulta 2 | Solo resultados ya publicados | Solo procedimientos abiertos |
+|---|---|---|---|
+| Alta (≥ 60 %) | **46,7 %** (381 lotes) | 49,1 % (350) | 50,6 % (180) |
+| Media (30-60 %) | 42,8 % (568) | 42,4 % (576) | 44,8 % (578) |
+| Baja (< 30 %) | **35,8 %** (120) | 32,3 % (124) | 37,9 % (190) |
+| Sin historial (menos de 5 lotes) | 37,8 % (706) | 37,9 % (725) | 37,4 % (827) |
+
+*Porcentaje de lotes que acabaron con baja concurrencia. La media de los 1.775 lotes es el 41,2 %.*
+
+- **Ayuda algo, pero no basta.** Los lotes de órganos con tasa alta acaban con baja concurrencia más a menudo, y el orden se mantiene en las tres versiones. La diferencia es pequeña: la tasa del órgano es un punto de partida y el modelo tendrá que mejorarla con más rasgos.
+- **El 40 % de los lotes no tiene historial suficiente** de su órgano. Para ellos el radar necesita otra información, como el procedimiento, el tipo de contrato o el importe.
+- Falta comprobar si las diferencias son estadísticamente significativas, sobre todo en el grupo de tasa baja, que es pequeño. Corresponde a la Actividad 3.
+
+### Muestra de gold
+
+En [`data/muestras/`](../../data/muestras/): 100 filas de `v_radar_abiertos` y 200 de `v_lotes_modelo` en CSV, sin datos personales. El script incluye cómo volver a exportarlas.
 
 ## 7. Ajuste de las cifras de la Actividad 1
 
@@ -144,6 +172,9 @@ El [contrato de datos](../contrato_datos.md) fija, para cada tabla y vista, gran
 - **Historia anterior a la ventana:** el feed vuelve a publicar expedientes antiguos cuando cambian, y el 29,7 % de los lotes cerrados se adjudicó antes de octubre de 2025 (desde 2016). Suma historial a las tasas de cada órgano, pero solo incluye los expedientes que se actualizaron, así que no sirve para medir la evolución por años.
 - **Cobertura geográfica parcial:** las plataformas autonómicas no están en esta sindicación (Cataluña reúne el 1,8 % de las licitaciones de gold).
 - **Restringidos:** casi no tienen versión en plazo en el feed (7 lotes en el conjunto de entrenamiento), así que quedan fuera del modelo.
+- **La tasa del órgano mezcla procedimientos.** `v_tasa_organo_mes` y `v_radar_abiertos` cuentan también los negociados, que casi siempre tienen baja concurrencia, y eso infla la tasa. En las 246 licitaciones abiertas con historial suficiente, la tasa media es del 50 %, frente al 42 % contando solo procedimientos abiertos. El orden de la consulta 2 no cambia, pero el valor que vería el usuario sí. Se propone separar la tasa por procedimiento en los ajustes de enero.
+- **Fecha de adjudicación y fecha de publicación.** `v_tasa_organo_mes` agrupa por la fecha de adjudicación, y un resultado puede publicarse semanas después. Una parte de los «meses anteriores» no se conocía todavía. La consulta 2b mide el efecto: el resultado se mantiene.
+- **Alcance por CPV:** entra cualquier licitación con algún CPV 72 o 48, aunque no sea el principal. En 1.322 de los 6.201 lotes abiertos del conjunto de entrenamiento, el CPV principal es de otra división. `cpv_division` permite separarlos.
 - **Actualización mensual:** el radar no ve las licitaciones publicadas después de la última carga.
 
 ## 10. Cómo reproducir
