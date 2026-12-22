@@ -85,6 +85,8 @@ Volumen leído (CPV 72 o 48): **11.768 versiones** de **4.692 expedientes** y **
 
 *Baja concurrencia* = lote desierto o adjudicado con 0-1 ofertas.
 
+> **Nota del 22/12/2026:** estas tasas cuentan filas de resultado, no lotes. En un acuerdo marco con varios adjudicatarios, el mismo lote se contaba varias veces. Contando cada lote una vez, la baja concurrencia de estos dos meses es del 50,4 % (42,0 % sin negociados; 39,6 % en abierto). El cálculo está en la [Actividad 2, sección 7](02_sql.md#7-ajuste-de-las-cifras-de-la-actividad-1). El texto se conserva como se entregó.
+
 **Desglose del 43,6 %:** de los 4.275 lotes TI con resultado, el 4,0 % quedó desierto y el 39,6 % se adjudicó con una sola oferta (1.694 lotes). Ningún lote se adjudicó con 0 ofertas. Sin negociados, los lotes con una sola oferta bajan al 31,3 %. El 3,0 % de desiertos del EDA no coincide porque se calcula sobre todos los resultados leídos, de todas las versiones, y no solo sobre la última versión de cada expediente.
 
 **Objetivo y baseline** (notebook, 2.8). Se propone **baja concurrencia** como variable objetivo, con los negociados aparte. "Desierto" solo tiene 169 lotes positivos (4,0 %), pocos para entrenar; baja concurrencia tiene 1.863 (43,6 %). Como baseline sin modelo se asigna a cada lote la tasa histórica de su grupo, calculada con los lotes adjudicados antes del 01/09/2026 y evaluada con los de septiembre y octubre:

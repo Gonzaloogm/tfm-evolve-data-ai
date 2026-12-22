@@ -221,15 +221,6 @@ Comprobado sobre la base cargada con la silver de 13 meses:
 
 Los scripts 02 y 03 se pueden repetir: al ejecutarlos dos veces los recuentos no cambian.
 
-## Controles previstos (#26)
+## Controles (#26)
 
-Unicidad de cada PK, nulos en columnas `NOT NULL`, FK sin correspondencia, filas antes y después de cada JOIN de las vistas y reconciliación de recuentos con la silver:
-
-| Control | Esperado |
-|---|---|
-| `organo` | 2.616 filas |
-| `licitacion` | 19.179 filas: 19.197 expedientes menos 18 sin órgano |
-| `lote` | 19.660 filas: 19.673 lotes menos 13 de licitaciones sin órgano |
-| `licitacion_cpv` | 42.631 filas, ninguna duplicada |
-| `v_lotes_modelo` | 6.522 filas |
-| `moneda` y `adjudicado_sin_ofertas` en silver | Un solo valor distinto |
+[`sql/04_validar_gold.sql`](../sql/04_validar_gold.sql) comprueba este modelo: unicidad de cada clave, nulos, rangos, claves foráneas, filas antes y después de los JOIN de las vistas, reconciliación con la silver y columnas constantes. Los 30 controles cuadran; los resultados están en [`02_sql.md`](entregas/02_sql.md#controles-de-calidad-de-gold).

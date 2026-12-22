@@ -81,6 +81,45 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/01_python.ipynb
 
 Los dos escriben los mismos ficheros en `data/silver/`. `placsp_ti_resumen.json` indica con qué ZIP se generó la silver: antes de cargar gold, comprueba que son los 13 meses y, si no, vuelve a lanzar el pipeline. Con los ZIP de septiembre y octubre, el pipeline da exactamente la silver del notebook, más las columnas nuevas de L7 y L8.
 
+## Cómo generar la capa gold
+
+Gold no es un fichero: es el esquema `gold` de una base de datos PostgreSQL 15 que se levanta con Docker. Hace falta la silver de 13 meses y un `.env` copiado de `.env.example`, con la contraseña cambiada antes del primer arranque. Desde la raíz del repositorio:
+
+```bash
+docker compose up -d
+python src/radar/base_datos.py
+```
+
+`base_datos.py` crea las tablas, carga los catálogos y la silver y genera gold y sus vistas con los scripts de `sql/`. Se puede repetir las veces que haga falta: rehace la base desde cero y, si algo falla, la deja como estaba.
+
+### Dónde está la base
+
+| Qué | Dónde |
+|---|---|
+| Servidor | Contenedor `radar-postgres`, definido en [`docker-compose.yml`](../docker-compose.yml) |
+| Conexión | `localhost`, puerto `5433`, base `radar`, con el usuario y la contraseña de tu `.env` |
+| Datos en disco | Volumen de Docker `radar_pgdata` (unos 115 MB), fuera de la carpeta del repositorio |
+| Esquema `silver` | Copia de los dos parquet de `data/silver/`: tablas `versiones` y `resultados` |
+| Esquema `gold` | Tablas y vistas del proyecto |
+
+`docker compose down` para la base y conserva los datos. `docker compose down -v` borra también el volumen; para recuperarla se repiten los dos comandos de arriba. La base no se sube al repositorio.
+
+### Tablas y vistas de gold
+
+| Objeto | Una fila por | Filas |
+|---|---|---:|
+| `organo` | Órgano de contratación | 2.616 |
+| `licitacion` | Licitación, con los datos de su primera versión en plazo | 19.179 |
+| `lote` | Lote, con su resultado final | 19.660 |
+| `cpv` / `licitacion_cpv` | Código CPV / licitación y CPV | 2.185 / 42.631 |
+| `cat_estado`, `cat_procedimiento`, `cat_tipo_contrato`, `cat_resultado` | Código de PLACSP | 6, 15, 11, 11 |
+| `v_lotes_cerrados` (vista) | Lote resuelto, con la variable objetivo | 19.336 |
+| `v_lotes_modelo` (vista) | Lote para entrenar el modelo | 6.522 |
+| `v_tasa_organo_mes` (vista) | Órgano y mes de adjudicación | 9.792 |
+| `v_radar_abiertos` (vista) | Licitación con el plazo abierto | 410 |
+
+Son las cifras de la carga de octubre de 2025 a octubre de 2026. Para comprobar que la tuya está bien, ejecuta [`sql/04_validar_gold.sql`](../sql/04_validar_gold.sql). Columnas, tipos y condiciones de uso: [`docs/contrato_datos.md`](../docs/contrato_datos.md). Modelo y diagrama: [`docs/modelo_datos.md`](../docs/modelo_datos.md).
+
 ## Estructura local
 
 | Carpeta | Contenido | ¿En git? |
@@ -88,6 +127,7 @@ Los dos escriben los mismos ficheros en `data/silver/`. `placsp_ti_resumen.json`
 | `data/raw/placsp/` | ZIP originales, sin modificar | No |
 | `data/raw/placsp/extraido/` | Tablas extraídas de los ZIP, como texto y sin limpiar (parquet). Las del notebook en la raíz y las del pipeline en una subcarpeta por mes. Se regeneran desde los ZIP | No |
 | `data/silver/` | Capa silver: datos limpios de licitaciones TI (parquet) y resumen JSON | No |
+| Volumen `radar_pgdata` de Docker | Base de datos PostgreSQL con los esquemas `silver` y `gold` | No |
 | `data/muestras/` | Muestras en CSV para revisar sin ejecutar: 200 expedientes de la silver (`placsp_ti_*`), 100 licitaciones del radar y 200 lotes del conjunto de entrenamiento (`gold_*`) | **Sí** |
 
 ## Capa silver

@@ -12,7 +12,7 @@ Repositorio común del equipo para el proyecto transversal del máster. Se irá 
 
 ## Estado del proyecto
 
-**Actividad 1 entregada; en curso, Actividad 2 (SQL y capa gold). Idea definitiva: Radar de Oportunidades**, un radar de licitaciones públicas TI con baja concurrencia a partir de los datos abiertos de la Plataforma de Contratación del Sector Público (PLACSP). Problema, usuario, MVP y alcance: [`docs/proyecto.md`](docs/proyecto.md). La decisión y su motivo están en [`docs/decisiones.md`](docs/decisiones.md). Las otras cuatro propuestas siguen documentadas en [`docs/entregas/00_ideas.md`](docs/entregas/00_ideas.md).
+**Actividad 2 (SQL y capa gold) en entrega temprana, a la espera de feedback. Idea definitiva: Radar de Oportunidades**, un radar de licitaciones públicas TI con baja concurrencia a partir de los datos abiertos de la Plataforma de Contratación del Sector Público (PLACSP). Problema, usuario, MVP y alcance: [`docs/proyecto.md`](docs/proyecto.md). La decisión y su motivo están en [`docs/decisiones.md`](docs/decisiones.md). Las otras cuatro propuestas siguen documentadas en [`docs/entregas/00_ideas.md`](docs/entregas/00_ideas.md).
 
 ## Índice de entregas
 
@@ -20,7 +20,7 @@ Repositorio común del equipo para el proyecto transversal del máster. Se irá 
 |---|---|
 | 0. Equipo, ideas y repositorio | [docs/entregas/00_ideas.md](docs/entregas/00_ideas.md) |
 | 1. Python: fuentes de datos, EDA y limpieza | [docs/entregas/01_python.md](docs/entregas/01_python.md) · notebook [notebooks/01_python.ipynb](notebooks/01_python.ipynb) |
-| 2. SQL: modelo relacional y capa gold (en curso) | [docs/entregas/02_sql.md](docs/entregas/02_sql.md) · modelo [docs/modelo_datos.md](docs/modelo_datos.md) · contrato [docs/contrato_datos.md](docs/contrato_datos.md) · scripts [sql/](sql/) |
+| 2. SQL: modelo relacional y capa gold | [docs/entregas/02_sql.md](docs/entregas/02_sql.md) · modelo [docs/modelo_datos.md](docs/modelo_datos.md) · contrato [docs/contrato_datos.md](docs/contrato_datos.md) · scripts [sql/](sql/) |
 
 Registro de decisiones del proyecto: [docs/decisiones.md](docs/decisiones.md). Bitácora de trabajo (qué se hizo, quién y dónde): [docs/bitacora.md](docs/bitacora.md).
 
@@ -84,4 +84,4 @@ flowchart LR
 
 ## Datos
 
-Los datos crudos y procesados no se suben al repositorio (ver `.gitignore`). Fuente, condiciones de uso, forma de obtenerlos y diccionario de la capa silver: [data/README.md](data/README.md).
+Los datos crudos y procesados no se suben al repositorio (ver `.gitignore`). Fuente, condiciones de uso, forma de obtenerlos, diccionario de la capa silver y ubicación de la base de datos con la capa gold: [data/README.md](data/README.md).

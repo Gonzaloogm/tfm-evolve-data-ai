@@ -53,7 +53,7 @@ silver.resultados ┘                    └─ cpv · licitacion_cpv ───�
 
 - **En la carga:** el pipeline no escribe la silver si falla alguna de sus 11 validaciones, y `base_datos.py` deshace todo si las filas cargadas no cuadran con el parquet. Las restricciones de la base (claves primarias y foráneas, `NOT NULL`, `CHECK`) hacen fallar la carga ante un duplicado, un código fuera de catálogo o un importe ≤ 0.
 - **Recuento de filas en cada JOIN:** comprobado y documentado en [`modelo_datos.md`](../modelo_datos.md). Ningún JOIN de las vistas pierde ni multiplica lotes; el único que multiplica (lote con CPV, de 19.660 a 47.796 filas) no se usa en ninguna vista.
-- **Reconstrucción desde cero:** el 18/12, desde un clon limpio del repositorio y los ZIP originales, la silver salió idéntica (todas las columnas y tipos) y gold dio exactamente los mismos recuentos. La prueba en otro equipo es la #28.
+- **Reconstrucción desde cero:** el 18/12, desde un clon limpio del repositorio y los ZIP originales, la silver salió idéntica (todas las columnas y tipos) y gold dio exactamente los mismos recuentos. La prueba en otro equipo está en curso (#28).
 
 ### Controles de calidad de gold
 
@@ -165,6 +165,15 @@ El [contrato de datos](../contrato_datos.md) fija, para cada tabla y vista, gran
 - **Estadística:** trabajar por lote y separar siempre los negociados.
 - **ML:** entrenar solo con `v_lotes_modelo` y, en el MVP, con procedimientos abiertos. Del resultado solo sale el objetivo; las tasas históricas se calculan con meses anteriores a cada licitación, y la validación es temporal.
 - **Producto:** el radar sale de `v_radar_abiertos` y se actualiza con cada carga mensual.
+
+**Qué información falta todavía:**
+
+| Falta | Para qué hace falta | Cuándo |
+|---|---|---|
+| Tasa del órgano separada por procedimiento | Que el valor que ve el usuario no esté inflado por los negociados | Ajustes de enero |
+| Tasas por grupos (procedimiento, tipo de contrato, CPV) calculadas mes a mes | Licitaciones de órganos sin historial y baseline sin fuga del modelo | Actividades 3 y 4 |
+| Nombre de los CPV y de las zonas NUTS | Filtros legibles en el panel; hoy solo hay códigos | Actividad 5 |
+| Opinión de un responsable comercial (#5) | Confirmar que el radar cambia a qué licitaciones se presenta | Antes de cerrar el producto |
 
 ## 9. Limitaciones
 

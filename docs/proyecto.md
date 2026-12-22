@@ -1,6 +1,6 @@
 # Radar de Oportunidades
 
-**Equipo:** Gonzalo Gardón Martín, Vanessa Carnero Olivares, Ricardo Jiménez Fosado · **Estado:** idea definitiva, actualizada en la Actividad 2 (18/12/2026)
+**Equipo:** Gonzalo Gardón Martín, Vanessa Carnero Olivares, Ricardo Jiménez Fosado · **Estado:** idea definitiva, actualizada en la Actividad 2 (22/12/2026)
 
 Radar de Oportunidades señala a los equipos comerciales de consultoras TI qué licitaciones públicas abiertas tienen más riesgo de quedarse con poca o ninguna competencia, a partir de los datos abiertos de la Plataforma de Contratación del Sector Público (PLACSP).
 
@@ -11,6 +11,8 @@ Radar de Oportunidades señala a los equipos comerciales de consultoras TI qué 
 **Problema:** cada semana tiene que decidir a qué licitaciones TI presentarse, con tiempo limitado para preparar ofertas. Hoy revisa a mano perfiles del contratante y sedes electrónicas, y no tiene una forma de saber de antemano en cuáles competirá con pocas empresas. Presentarse donde hay poca competencia aumenta la probabilidad de ganar con el mismo esfuerzo.
 
 **Lo que sabemos de los datos (Actividades 1 y 2):** la baja concurrencia es frecuente y varía con el procedimiento y el órgano, así que hay algo que predecir. En los 6.201 lotes TI de procedimientos abiertos con resultado conocido de octubre de 2025 a octubre de 2026, el 42,8 % quedó desierto o recibió 0 o 1 ofertas. En los negociados sin publicidad es el 93,5 %, porque la baja concurrencia viene del propio procedimiento.
+
+**¿Habría ayudado el radar?** Algo, pero no lo suficiente por sí solo. En los lotes abiertos publicados de marzo a mayo de 2026, los de órganos con una tasa histórica alta acabaron con baja concurrencia en el 46,7 % de los casos, frente al 35,8 % de los de tasa baja. Además, el 40 % no tenía historial suficiente de su órgano. La tasa del órgano sirve de punto de partida y el modelo tiene que mejorarla ([`02_sql.md`](entregas/02_sql.md#consultas-de-uso)).
 
 **Hipótesis pendiente de validar:** que esta información cambia a qué licitaciones se presenta un comercial. Se contrastará con al menos una entrevista a un responsable comercial de una consultora TI (issue #5).
 
@@ -27,7 +29,7 @@ Filtra por órgano, comunidad, importe y CPV, y decide a cuáles presentarse.
 
 **Radar de licitaciones TI abiertas con baja concurrencia esperada, empezando por los procedimientos abiertos** (abierto y abierto simplificado), como indicó el feedback de la Actividad 1. En los negociados la baja concurrencia es casi segura por el tipo de procedimiento, así que no aporta información y se tratan aparte.
 
-| Pieza | Qué incluye | Estado (18/12/2026) |
+| Pieza | Qué incluye | Estado (22/12/2026) |
 |---|---|---|
 | Datos | 13 meses de PLACSP (octubre de 2025 a octubre de 2026), licitaciones con CPV 72 o 48, en capas raw, silver y gold | Hecho: pipeline y base PostgreSQL ([`modelo_datos.md`](modelo_datos.md)) |
 | Variable objetivo | Baja concurrencia: lote desierto o adjudicado con 0 o 1 ofertas | Definida en la vista `v_lotes_cerrados` |
@@ -66,6 +68,8 @@ El detalle y la fecha de cada cambio están en [`decisiones.md`](decisiones.md).
 
 - **Censura temporal.** Solo se pueden etiquetar los lotes ya resueltos, y los que acaban con baja concurrencia se resuelven antes (mediana de 30 días tras el fin del plazo, frente a 47). En los procedimientos abiertos publicados en los últimos meses de la ventana, la tasa de baja concurrencia sale más alta (48,8 % desde junio de 2026, frente a 41,3 % hasta mayo) porque todavía faltan las que tardan más. Se tendrá en cuenta al entrenar y evaluar.
 - **Cobertura geográfica parcial.** Algunas comunidades publican en sus propias plataformas: por lugar de ejecución, Cataluña reúne el 1,8 % de las licitaciones de gold y el País Vasco el 0,5 %, frente al 37,2 % de Madrid. El producto debe avisarlo.
+- **Tasa del órgano inflada.** Cuenta todos los procedimientos, también los negociados. Se propone separarla por procedimiento ([`02_sql.md`](entregas/02_sql.md#9-limitaciones), limitaciones).
+- **Alcance por CPV.** Entran licitaciones con un CPV 72 o 48 secundario cuyo objeto principal no es TI. Hay que decidir si el producto las muestra.
 - **Validación con usuarios pendiente.** La utilidad para el comercial es todavía una hipótesis (#5).
 
 ## Documentos relacionados

@@ -1,6 +1,6 @@
 # Contrato de datos de la capa gold
 
-**Estado:** versión 1 (18/12/2026) · Issue #29 · Base: PostgreSQL 15, esquema `gold` · Cifras con la silver de 13 meses (ZIP de 2025-10 a 2026-10)
+**Estado:** versión 1 (18/12/2026; condiciones de uso ampliadas el 22/12) · Issue #29 · Base: PostgreSQL 15, esquema `gold` · Cifras con la silver de 13 meses (ZIP de 2025-10 a 2026-10)
 
 Este documento dice qué garantiza la capa gold a quien la usa: las siguientes actividades (Estadística y ML) y el producto. Las reglas de construcción de cada columna están en [`modelo_datos.md`](modelo_datos.md); aquí se recoge lo que un consumidor necesita saber para usar cada tabla sin equivocarse.
 
