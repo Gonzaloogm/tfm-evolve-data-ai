@@ -65,7 +65,7 @@ Este documento dice qué garantiza la capa gold a quien la usa: las siguientes a
 | `duracion` + `duracion_unidad` | `NUMERIC(8,2)` + texto | Meses (`MON`), años (`ANN`) o días (`DAY`) | 5,4 % |
 | `urgencia`, `sistema_contratacion` | `VARCHAR(2)` | Códigos de PLACSP | 0 % / 0,1 % |
 | `n_lotes` | `SMALLINT` | Lotes anunciados; 0 si no hay lotes | 0 % |
-| `fin_presentacion` | `TIMESTAMP` | Fin de plazo en la versión de rasgos, hora local. De los 30 plazos posteriores a 2030, 29 son sistemas dinámicos de adquisición (`sistema_contratacion` 2), abiertos durante años; el otro es un sistema de homologación de proveedores con plazo hasta 2080, publicado sin código de sistema | 19,7 % (casi todo en `primera_version`) |
+| `fin_presentacion` | `TIMESTAMP` | Fin de plazo en la versión de rasgos, hora local. De los 30 plazos a partir de 2030, 29 son sistemas dinámicos de adquisición (`sistema_contratacion` 2), abiertos durante años; el otro es un sistema de homologación de proveedores con plazo hasta 2080, publicado con el código 0 | 19,7 % (casi todo en `primera_version`) |
 | `fecha_rasgos` | `TIMESTAMPTZ` | Momento de la versión de rasgos | 0 % |
 | `origen_rasgos` | Texto | `en_plazo` o `primera_version` | 0 % |
 | `ultimo_estado` | `VARCHAR(4)` | Código 2.04 de la última versión | 0 % |
@@ -136,4 +136,4 @@ Este documento dice qué garantiza la capa gold a quien la usa: las siguientes a
 
 ## Controles
 
-Los controles que verifican este contrato (claves, nulos, claves foráneas, recuentos de cada JOIN y reconciliación con silver) están en `sql/04_validar_gold.sql` (#26). Los recuentos de los JOIN ya comprobados están en [`modelo_datos.md`](modelo_datos.md).
+Los controles que verifican este contrato (claves, nulos, claves foráneas, recuentos de cada JOIN y reconciliación con silver) están en [`sql/04_validar_gold.sql`](../sql/04_validar_gold.sql), con sus resultados en [`02_sql.md`](entregas/02_sql.md) (#26). Los recuentos de los JOIN ya comprobados están en [`modelo_datos.md`](modelo_datos.md).

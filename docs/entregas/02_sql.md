@@ -1,6 +1,6 @@
 # Actividad 2 · SQL: modelo relacional y capa gold
 
-**Proyecto:** Radar de Oportunidades · **Equipo:** Gonzalo Gardón Martín, Vanessa Carnero Olivares, Ricardo Jiménez Fosado · **Fecha:** 21/12/2026
+**Proyecto:** Radar de Oportunidades · **Equipo:** Gonzalo Gardón Martín, Vanessa Carnero Olivares, Ricardo Jiménez Fosado · **Fecha:** 22/12/2026
 
 **Evidencias:** proyecto [`docs/proyecto.md`](../proyecto.md) · modelo [`docs/modelo_datos.md`](../modelo_datos.md) · contrato [`docs/contrato_datos.md`](../contrato_datos.md) · scripts [`sql/`](../../sql/) · carga [`src/radar/base_datos.py`](../../src/radar/base_datos.py) · pipeline [`src/radar/pipeline.py`](../../src/radar/pipeline.py) · entorno [`docker-compose.yml`](../../docker-compose.yml) · decisiones [`docs/decisiones.md`](../decisiones.md)
 
@@ -53,8 +53,46 @@ silver.resultados ┘                    └─ cpv · licitacion_cpv ───�
 
 - **En la carga:** el pipeline no escribe la silver si falla alguna de sus 11 validaciones, y `base_datos.py` deshace todo si las filas cargadas no cuadran con el parquet. Las restricciones de la base (claves primarias y foráneas, `NOT NULL`, `CHECK`) hacen fallar la carga ante un duplicado, un código fuera de catálogo o un importe ≤ 0.
 - **Recuento de filas en cada JOIN:** comprobado y documentado en [`modelo_datos.md`](../modelo_datos.md). Ningún JOIN de las vistas pierde ni multiplica lotes; el único que multiplica (lote con CPV, de 19.660 a 47.796 filas) no se usa en ninguna vista.
-- **Controles de calidad de gold:** unicidad, nulos, claves foráneas, reconciliación con silver y columnas constantes, con el resultado esperado y el obtenido, en `sql/04_validar_gold.sql` (#26).
 - **Reconstrucción desde cero:** el 18/12, desde un clon limpio del repositorio y los ZIP originales, la silver salió idéntica (todas las columnas y tipos) y gold dio exactamente los mismos recuentos. La prueba en otro equipo es la #28.
+
+### Controles de calidad de gold
+
+[`sql/04_validar_gold.sql`](../../sql/04_validar_gold.sql) devuelve una fila por control con el resultado esperado, el obtenido y si coinciden. **Los 30 controles cuadran** (22/12):
+
+| Bloque | Qué comprueba | Controles | Esperado | Obtenido |
+|---|---|---:|---|---|
+| Unicidad | Claves repetidas en las cuatro tablas y un solo CPV principal por licitación | 5 | 0 | 0 |
+| Nulos | Campos obligatorios, variable objetivo e importes ≤ 0 | 4 | 0 | 0 |
+| Rangos | Ofertas negativas, adjudicaciones posteriores al corte y plazos anteriores a 2000 | 3 | 0 | 0 |
+| Rangos | Plazos a partir de 2030 que no son de un sistema dinámico | 1 | 1 | 1 |
+| Claves foráneas | Registros sin correspondencia, con `LEFT JOIN … IS NULL` | 6 | 0 | 0 |
+| JOIN | `v_lotes_cerrados`: lotes desiertos y adjudicados con ofertas | 1 | 19.336 | 19.336 |
+| JOIN | `v_lotes_modelo`: lotes cerrados con versión en plazo | 1 | 6.522 | 6.522 |
+| JOIN | Suma de `v_tasa_organo_mes`: no pierde ni duplica lotes | 1 | 19.336 | 19.336 |
+| JOIN | Licitaciones repetidas en `v_radar_abiertos` | 1 | 0 | 0 |
+| JOIN | `lote` con `licitacion_cpv`: multiplica filas, como se espera | 1 | 47.796 | 47.796 |
+| Silver y gold | Licitaciones: expedientes de silver con órgano | 1 | 19.179 | 19.179 |
+| Silver y gold | Lotes de esas licitaciones | 1 | 19.660 | 19.660 |
+| Silver y gold | Filas de resultado resumidas en los lotes | 1 | 20.911 | 20.911 |
+| Silver y gold | Órganos con licitaciones | 1 | 2.616 | 2.616 |
+| Constantes | `moneda` y `adjudicado_sin_ofertas` siguen con un solo valor en silver | 2 | 1 | 1 |
+
+- **Los esperados se calculan con otra consulta**, no son cifras escritas a mano, así que los controles valen también para la próxima carga. La excepción es el plazo a partir de 2030: es un sistema de homologación de proveedores abierto hasta 2080, revisado y correcto.
+- **Lotes que se pierden:** de los 19.660 lotes, 324 no llegan a `v_lotes_cerrados`: 323 con otro resultado (desistimiento o renuncia) y 1 adjudicado sin número de ofertas. Es a propósito, porque no se pueden etiquetar.
+- **Los controles detectan errores:** en una transacción que después se deshizo se borró un lote, se añadió un órgano sin licitaciones y se cambió un plazo a 1990. Fallaron los cuatro controles afectados.
+
+**Licitaciones en plazo sin resultado.** Son 1.731 y no son un error: la mayoría son recientes y aún no se han resuelto.
+
+| Mes de publicación | En plazo | Sin resultado | % |
+|---|---:|---:|---:|
+| Octubre de 2025 a mayo de 2026 | 4.820 | 340 | 7,1 % |
+| Junio de 2026 | 651 | 119 | 18,3 % |
+| Julio de 2026 | 575 | 162 | 28,2 % |
+| Agosto de 2026 | 368 | 164 | 44,6 % |
+| Septiembre de 2026 | 401 | 326 | 81,3 % |
+| Octubre de 2026 | 609 | 593 | 97,4 % |
+
+*Quedan fuera de la tabla 26 licitaciones de septiembre de 2021, todas sin resultado, y 7 de septiembre de 2025, con 1 sin resultado.*
 
 ## 6. Resultados
 
@@ -118,6 +156,8 @@ python src/radar/pipeline.py 202510 202610
 cp .env.example .env              # y cambiar la contraseña antes del primer arranque
 docker compose up -d
 python src/radar/base_datos.py
+docker compose cp sql/04_validar_gold.sql db:/tmp/
+docker compose exec db psql -U radar -d radar -f /tmp/04_validar_gold.sql
 ```
 
 Para consultar la base: TablePlus o pgAdmin en `localhost`, puerto `5433`, con los datos del `.env`.

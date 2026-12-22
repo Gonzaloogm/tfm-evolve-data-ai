@@ -86,3 +86,5 @@ Plazos fijados por cada responsable en el chat del equipo el 30/11. El 04/12 se 
 | 18/12/2026 | `docs/proyecto.md`: problema y usuario, MVP con procedimientos abiertos, cambios desde la Actividad 0, fuera del alcance y limitaciones, con cifras de gold | Gonzalo | #22 |
 | 18/12/2026 | Revisión general desde un clon limpio. `v_lotes_cerrados` excluye el único adjudicado sin número de ofertas, que entraba en las tasas históricas como «no baja» (19.336 lotes; `v_lotes_modelo` y `v_radar_abiertos` sin cambios) | Gonzalo | #25 |
 | 18/12/2026 | Contrato de datos de gold (`docs/contrato_datos.md`) con nulos medidos y condiciones de uso, cifras de concurrencia de la Actividad 1 recalculadas por lote y entrega `docs/entregas/02_sql.md` | Gonzalo | #29 |
+| 22/12/2026 | #26, #27 y #28 reasignadas a Gonzalo: sin avance en la fecha acordada (21/12) | Gonzalo | #26, #27, #28 |
+| 22/12/2026 | Controles de calidad de gold (`sql/04_validar_gold.sql`): 30 controles con resultado esperado y obtenido, todos cuadran, y comprobado que detectan errores introducidos a propósito | Gonzalo | #26 |
