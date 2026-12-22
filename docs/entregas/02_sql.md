@@ -41,7 +41,7 @@ silver.resultados ┘                    └─ cpv · licitacion_cpv ───�
 
 | Paso | Script | Qué hace |
 |---|---|---|
-| 1 | `docker compose up -d` | Levanta PostgreSQL 15.20 con un volumen propio. Usuario y contraseña en un `.env` que no se sube |
+| 1 | `docker compose up -d --wait` | Levanta PostgreSQL 15.20 con un volumen propio. Usuario y contraseña en un `.env` que no se sube |
 | 2 | [`sql/01_crear_tablas.sql`](../../sql/01_crear_tablas.sql) | Crea los esquemas y las tablas con tipos, claves primarias y foráneas y restricciones `CHECK` |
 | 3 | [`src/radar/base_datos.py`](../../src/radar/base_datos.py) | Carga los catálogos desde `codigos.py` y la silver con `COPY`, y comprueba que las filas cuadran con el parquet |
 | 4 | [`sql/02_generar_gold.sql`](../../sql/02_generar_gold.sql) | Rellena `organo`, `cpv`, `licitacion`, `licitacion_cpv` y `lote` con SQL a partir del esquema `silver` |
@@ -194,7 +194,7 @@ Pasos 1, 4 y 5 del [README](../../README.md):
 python src/radar/descargar.py 202510 202511 202512 202601 202602 202603 202604 202605 202606 202607 202608 202609 202610
 python src/radar/pipeline.py 202510 202610
 cp .env.example .env              # y cambiar la contraseña antes del primer arranque
-docker compose up -d
+docker compose up -d --wait
 python src/radar/base_datos.py
 docker compose cp sql/04_validar_gold.sql db:/tmp/
 docker compose exec db psql -U radar -d radar -f /tmp/04_validar_gold.sql

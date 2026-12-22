@@ -86,7 +86,7 @@ Los dos escriben los mismos ficheros en `data/silver/`. `placsp_ti_resumen.json`
 Gold no es un fichero: es el esquema `gold` de una base de datos PostgreSQL 15 que se levanta con Docker. Hace falta la silver de 13 meses y un `.env` copiado de `.env.example`, con la contraseña cambiada antes del primer arranque. Desde la raíz del repositorio:
 
 ```bash
-docker compose up -d
+docker compose up -d --wait
 python src/radar/base_datos.py
 ```
 

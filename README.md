@@ -50,9 +50,10 @@ Registro de decisiones del proyecto: [docs/decisiones.md](docs/decisiones.md). B
 5. Levantar PostgreSQL con Docker (Docker Desktop abierto) y crear y cargar la base. Copia `.env.example` como `.env` y cambia la contraseña antes de arrancar:
    ```bash
    cp .env.example .env
-   docker compose up -d
+   docker compose up -d --wait
    python src/radar/base_datos.py
    ```
+   `--wait` espera a que PostgreSQL acepte conexiones antes de devolver el control, para que la carga no empiece antes de tiempo.
    `base_datos.py` crea los esquemas `silver` y `gold` (`sql/01_crear_tablas.sql`), carga los catálogos y la silver y ejecuta los scripts de gold que haya en `sql/`. Se puede repetir: rehace la base desde cero sin duplicar filas. Para conectarte con TablePlus o pgAdmin: host `localhost`, puerto `5433` y los datos de tu `.env`.
 
 ## Flujo de datos
