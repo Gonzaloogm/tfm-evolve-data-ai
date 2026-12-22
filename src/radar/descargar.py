@@ -59,7 +59,7 @@ def descargar(url: str, ruta: Path) -> None:
     except Exception:
         temporal.unlink(missing_ok=True)
         raise
-    temporal.rename(ruta)
+    temporal.replace(ruta)  # replace sobrescribe también en Windows; rename falla si existe
 
 
 def leer_registro(ruta: Path) -> dict:
